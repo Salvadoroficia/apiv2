@@ -9,8 +9,8 @@ let a = null
 let b = null
 
 before(async ()=>{
-    await mongoose.connect(uri, {useNewUrlParser: true})
-    await mongoose.connection.db.dropDatabase('test')
+    //await mongoose.connect(uri, {useNewUrlParser: true})
+    //await mongoose.connection.db.dropDatabase('test')
     a = new A({a: 'yahoo!', c: 0})
     b = new B({b1: 'game over', b2: 3})
     await b.save()

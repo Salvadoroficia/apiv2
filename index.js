@@ -29,15 +29,44 @@ const querySchema = {
       }
 }
 
-function auth(req, res, next){
-    req.restify.authResult = {}
-    if(!req.token){
-        return next()
+const authTable = {
+    'coordinadora': {
+        'user:memorandum:patch': async function(req){
+            const m = await Memorandum.findById(req.params._id)
+            if(m.author !== req.token.userId){
+                return false
+            }
+            return true
+        },
+        'user:memorandum:get': async function(req){
+            return {sede: req.token.sede}
+        },
+        'user:memorandum:post': async function(req){
+            return true
+        }
     }
-    if(req.token.role === 'coordinadora'){
-        req.restify.authResult = {sede: req.token.sede}
+}
+
+async function auth(req, res, next){
+    try{
+        req.restify.authResult = {}
+        if(!req.token){
+            return next()
+        }
+        //if(req.token.role === 'coordinadora'){
+        //    req.restify.authResult = {sede: req.token.sede}
+        //}
+        const f = authTable[req.token.role][req.restify.path]
+        const ret = await f(req)
+        if(ret === false){
+            return next(new Error('not allowed!'))
+        }else{
+            req.restify.authResult = ret
+            return next()
+        }
+    }catch(err){
+        next(err)
     }
-    next()
 }
 
 createApi({
@@ -86,7 +115,7 @@ createApi({
 app.use(router);
 
 app.use(function(err, req, res, next){
-    console.log(err)
+    console.log('error cazado', err)
     res.json({error: err})
 })
 // ##

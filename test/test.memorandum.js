@@ -17,9 +17,10 @@ function createHeader(token){
 }
 
 before(async ()=>{
-    await mongoose.connect(uri, {useNewUrlParser: true})
-    await mongoose.connection.db.dropDatabase('test')
-    a = new Memorandum({text: 'texto1', sede: 'cartagena', date: new Date('2019-09-05')})
+    //await mongoose.connect(uri, {useNewUrlParser: true})
+    //await mongoose.connection.db.dropDatabase('test')
+    
+    a = new Memorandum({author: 'coord@k.es', text: 'texto1', sede: 'cartagena', date: new Date('2019-09-05')})
     await a.save()
 })
 
@@ -96,5 +97,78 @@ describe('suite get', ()=>{
         )
         assert.deepEqual(ret.data, [])
     })
+})
 
+describe('suite patch', ()=>{
+    it('test patch simple', async ()=>{
+        const token = {
+            userId: 'coord@k.es',
+            role: 'coordinadora',
+            sede: 'cartagena'
+        }
+
+        await axios.patch('http://localhost:3000/api/protected/memorandum/' + a._id, 
+            {
+                text: 'nuevo texto'
+            },
+            {
+                headers: createHeader(token),
+                paramsSerializer: params => {
+                    return qs.stringify(params)
+                }
+            }
+        )
+        const b = await Memorandum.findById(a._id)
+        assert.equal(b.text, 'nuevo texto')
+    })
+
+    it('test patch can not patch because author', async ()=>{
+        const token = {
+            userId: 'none@k.es',
+            role: 'coordinadora',
+            sede: 'cartagena'
+        }
+
+        try{
+            await axios.patch('http://localhost:3000/api/protected/memorandum/' + a._id, 
+                {
+                    text: 'texto 333'
+                },
+                {
+                    headers: createHeader(token),
+                    paramsSerializer: params => {
+                        return qs.stringify(params)
+                    }
+                }
+            )
+        }catch(err){
+
+        }
+
+        const b = await Memorandum.findById(a._id)
+        assert.equal(b.text, 'nuevo texto')
+    })
+
+})
+
+describe('suite post', ()=>{
+    it('test post simple', async ()=>{
+        const token = {
+            userId: 'coord@k.es',
+            role: 'coordinadora',
+            sede: 'cartagena'
+        }
+
+        const ret = await axios.post('http://localhost:3000/api/protected/memorandum/', 
+            {author: 'coord@k.es', text: 'posted', sede: 'cartagena', date: new Date('2019-09-05')},
+            {
+                headers: createHeader(token),
+                paramsSerializer: params => {
+                    return qs.stringify(params)
+                }
+            }
+        )
+        const b = await Memorandum.findById(ret.data._id)
+        assert.equal(b.text, 'posted')
+    })
 })
