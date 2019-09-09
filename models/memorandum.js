@@ -1,8 +1,9 @@
 const mongoose = require('mongoose')
+const { TEA } = require('./tea')
 
 const MemorandumSchema = new mongoose.Schema({
     text: {type: String, required: true},
-    //tea_id: { type: mongoose.ObjectId, ref: TEA },
+    tea_id: { type: mongoose.ObjectId, ref: TEA },
     date: Date,
     author: String,
     sede: String,
