@@ -3,10 +3,23 @@ const { assert } = require('chai')
 const { A, B } = require('../model')
 const axios = require('axios')
 const qs = require('qs')
+const jwt = require('jsonwebtoken')
 
 const uri = 'mongodb://localhost:27017/test'
 let a = null
 let b = null
+
+function createHeader(){
+    let token = {
+        userId: 'coord@k.es',
+        role: 'jefa',
+        sede: 'cartagena'
+    }
+    token = jwt.sign(token, 'secret')
+    return {
+        Authorization: "Bearer " + token
+    }
+}
 
 before(async ()=>{
     //await mongoose.connect(uri, {useNewUrlParser: true})
@@ -31,8 +44,9 @@ after(async ()=>{
 describe('suite get', ()=>{
     it('test get a, field a', async ()=>{
         //ret = await axios.get('http://localhost:3000/api/a/' + a._id + '/?fields=a')
-        ret = await axios.get('http://localhost:3000/api/a/' + a._id, 
+        ret = await axios.get('http://localhost:3000/api/protected/a/' + a._id, 
             {
+                headers: createHeader(),
                 params: {
                     fields: ['a']
                 },
@@ -49,8 +63,9 @@ describe('suite get', ()=>{
 
     it('test get a, field a, b populate b field b1', async ()=>{
         //ret = await axios.get('http://localhost:3000/api/a/' + a._id + '/?fields=a,b,b%2Eb1,b%2Eb2',
-        ret = await axios.get('http://localhost:3000/api/a/' + a._id,
+        ret = await axios.get('http://localhost:3000/api/protected/a/' + a._id,
             {
+                headers: createHeader(),
                 params: {
                     fields: ['a', 'b', 'b.b1', 'b.b2']
                 },
@@ -71,8 +86,9 @@ describe('suite get', ()=>{
     })
 
     it('test get several a, field a, c', async ()=>{
-        ret = await axios.get('http://localhost:3000/api/a',
+        ret = await axios.get('http://localhost:3000/api/protected/a',
             {
+                headers: createHeader(),
                 params: {
                     fields: ['a', 'c']
                 },
@@ -88,8 +104,9 @@ describe('suite get', ()=>{
 
     it('test get several a, regex', async ()=>{
         //ret = await axios.get('http://localhost:3000/api/a/?a=oo&fields=a,c',
-        ret = await axios.get('http://localhost:3000/api/a',
+        ret = await axios.get('http://localhost:3000/api/protected/a',
         {
+            headers: createHeader(),
             params: {
                 fields: ['a', 'c'],
                 a: 'oo'
@@ -105,7 +122,8 @@ describe('suite get', ()=>{
 
     it('test get several a, field a, c, sort -c, page 1, limit 2', async ()=>{
         //ret = await axios.get('http://localhost:3000/api/a/?page=1&limit=2&sort=-c&fields=a,c', {
-        ret = await axios.get('http://localhost:3000/api/a', {
+        ret = await axios.get('http://localhost:3000/api/protected/a', {
+            headers: createHeader(),
             params: {
                 page: 1,
                 limit: 2,
@@ -122,7 +140,8 @@ describe('suite get', ()=>{
     })
 
     it('test get several a, field a, c, sort -c, page 2, limit 2', async ()=>{
-        ret = await axios.get('http://localhost:3000/api/a', {
+        ret = await axios.get('http://localhost:3000/api/protected/a', {
+            headers: createHeader(),
             params: {
                 page: 2,
                 limit: 2,
@@ -143,7 +162,9 @@ describe('suite get', ()=>{
 describe('suite patch', ()=>{
     it('test simple patch', async ()=>{
         const body = {a: 'insert coin', c: 1}
-        ret = await axios.patch('http://localhost:3000/api/a/' + a._id, body)
+        ret = await axios.patch('http://localhost:3000/api/protected/a/' + a._id, body,{
+            headers: createHeader()
+        })
         const a_ = await A.findById(a._id)
         assert.deepEqual({a: a_.a, c: a_.c }, {a: 'insert coin', c: 54321}) 
     })
@@ -152,7 +173,9 @@ describe('suite patch', ()=>{
 describe('suite post', ()=>{
     it('test simple post', async ()=>{
         const body = {a: 'game over', c: 1}
-        ret = await axios.post('http://localhost:3000/api/a', body)
+        ret = await axios.post('http://localhost:3000/api/protected/a', body, {
+            headers: createHeader()
+        })
         const p = await A.findById(ret.data._id)
         assert.deepEqual({a: p.a, c: p.c, author: p.author }, {a: 'game over', c: 54321, author: 'miguel'}) 
     })

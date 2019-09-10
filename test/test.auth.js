@@ -10,8 +10,8 @@ let mem = null
 let tea = null
 
 before(async ()=>{
-    await mongoose.connect(uri, {useNewUrlParser: true})
-    await mongoose.connection.db.dropDatabase('test')
+    //await mongoose.connect(uri, {useNewUrlParser: true})
+    //await mongoose.connection.db.dropDatabase('test')
 
     tea = new TEA({name: 'miguel', sede: 'murcia', therapists: ['th@k.es']})
     await tea.save()

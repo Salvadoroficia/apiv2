@@ -6,6 +6,7 @@ const { createApi } = require('./restify')
 const { A } = require('./model')
 //const { Schema } = require('querymen')
 const { Memorandum } = require('./models/memorandum')
+const { auth } = require('./auth')
 
 const uri = 'mongodb://localhost:27017/test'
 
@@ -29,6 +30,7 @@ const querySchema = {
       }
 }
 
+/*
 const authTable = {
     'coordinadora': {
         'user:memorandum:patch': async function(req){
@@ -68,11 +70,12 @@ async function auth(req, res, next){
         next(err)
     }
 }
+*/
 
 createApi({
     router,
     auth,
-    path: '/api/a',
+    path: '/api/protected/a',
     Model: A,
     preWrite: (req) => {
         req.body.c = 54321

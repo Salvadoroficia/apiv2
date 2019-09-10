@@ -2,6 +2,20 @@ const { Memorandum } = require('./models/memorandum')
 const { TEA } = require('./models/tea')
 
 const authTable = {
+    'jefa': {
+        'user:memorandum:patch': async function(req){
+            return true
+        },
+        'user:memorandum:get': async function(req){
+            return {}
+        },
+        'user:memorandum:getOne': async function(req){
+            return {}
+        },
+        'user:memorandum:post': async function(req){
+            return true
+        }
+    },
     'terapeuta': {
         'user:memorandum:patch': async function(req){
             const m = await Memorandum.findById(req.params._id, {author: 1}, {lean: true})
