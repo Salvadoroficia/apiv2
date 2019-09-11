@@ -14,6 +14,15 @@ const authTable = {
         },
         'user:memorandum:post': async function(req){
             return true
+        },
+        'user:post': async function(req){
+            return true
+        },
+        'user:patch': async function(req){
+            return true
+        },
+        'user:getOne': async function(req){
+            return {}
         }
     },
     'terapeuta': {
@@ -65,6 +74,9 @@ async function auth(req, res, next){
         req.restify.authResult = {}
 
         const f = authTable[req.token.role][req.restify.path]
+        if(!f){
+            return next(new Error('not allowed!'))
+        }
         const ret = await f(req)
         if(ret === false){
             return next(new Error('not allowed!'))

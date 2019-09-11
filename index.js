@@ -2,10 +2,12 @@ var express = require('express')
 var bodyParser = require('body-parser')
 const jwt = require('express-jwt')
 const mongoose = require('mongoose')
+const bcrypt = require('bcryptjs')
+const jwtToken = require('jsonwebtoken')
 const { createApi } = require('./restify')
 const { A } = require('./model')
-//const { Schema } = require('querymen')
 const { Memorandum } = require('./models/memorandum')
+const { User } = require('./models/user')
 const { auth } = require('./auth')
 
 const uri = 'mongodb://localhost:27017/test'
@@ -29,48 +31,6 @@ const querySchema = {
         type: RegExp//String,
       }
 }
-
-/*
-const authTable = {
-    'coordinadora': {
-        'user:memorandum:patch': async function(req){
-            const m = await Memorandum.findById(req.params._id)
-            if(m.author !== req.token.userId){
-                return false
-            }
-            return true
-        },
-        'user:memorandum:get': async function(req){
-            return {sede: req.token.sede}
-        },
-        'user:memorandum:post': async function(req){
-            return true
-        }
-    }
-}
-
-async function auth(req, res, next){
-    try{
-        req.restify.authResult = {}
-        if(!req.token){
-            return next()
-        }
-        //if(req.token.role === 'coordinadora'){
-        //    req.restify.authResult = {sede: req.token.sede}
-        //}
-        const f = authTable[req.token.role][req.restify.path]
-        const ret = await f(req)
-        if(ret === false){
-            return next(new Error('not allowed!'))
-        }else{
-            req.restify.authResult = ret
-            return next()
-        }
-    }catch(err){
-        next(err)
-    }
-}
-*/
 
 createApi({
     router,
@@ -112,6 +72,47 @@ createApi({
     querySchema: queryMemorandumSchema,
     injection: function(method){
         return {path: 'user:memorandum:' + method}
+    }
+})
+
+createApi({
+    router,
+    auth,
+    path: '/api/protected/user',
+    Model: User,
+    querySchema: {},
+    injection: function(method){
+        return {path: 'user:' + method}
+    },
+    private: ['password'],
+    async preWrite(req){
+        const password = req.body.password
+        if(password){
+            const salt = await bcrypt.genSalt(10)
+            const hash = await bcrypt.hash(password, salt)
+            req.body.password = hash
+        }
+    }
+})
+
+app.post('/api/login', async function(req, res){
+    const email = req.body.email
+    const password = req.body.password
+    const user = await User.findOne({email}, 'password role', {lean: true})
+    if(!user){
+        return res.json({error: 'user not found'})
+    }
+    const valid = await bcrypt.compare(password, user.password)
+    if(valid){
+        let token = {
+            userId: email,
+            role: user.role,
+            //sede: 'cartagena'
+        }
+        token = jwtToken.sign(token, process.env.SECRET)
+        return res.json({jwt: 'jwt', role: user.role})
+    }else{
+        return res.json({error: 'password not valid'})
     }
 })
 

@@ -23,7 +23,7 @@ before(async ()=>{
 })
 
 after(async ()=>{
-    await mongoose.connection.close()
+    //await mongoose.connection.close()
 })
 
 describe('suite path user:memorandum, coordinadora murcia', ()=>{

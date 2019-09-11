@@ -60,10 +60,14 @@ function injectionMiddleware(method, f){
     }
 }
 
-function createApi({router, auth, path, injection, Model, querySchema, preWrite}){
+function createApi({router, auth, path, injection, Model, querySchema, preWrite, private}){
     router.get(path, injectionMiddleware('get', injection), auth, query(querySchema), securize, async function(req, res, next){
         try{
             const {query, select, cursor} = req.querymen
+            for(let key of private || []){
+                delete select[key]
+            }
+            select['_id'] = 1
             const ret = await Model.find(query, select, cursor).lean()
             res.json(ret)
         }catch(err){
@@ -75,6 +79,10 @@ function createApi({router, auth, path, injection, Model, querySchema, preWrite}
     router.get(path + '/:_id', injectionMiddleware('getOne', injection), auth, query(), populate, async function(req, res, next){
         try{
             const {select} = req.querymen
+            for(let key of private || []){
+                delete select[key]
+            }
+            select['_id'] = 1
             let ret = await Model.findById(req.params._id, select) //, {lean: true}
             const populate = req.restify.populate            
             if(populate){
@@ -89,7 +97,7 @@ function createApi({router, auth, path, injection, Model, querySchema, preWrite}
     router.post(path, injectionMiddleware('post', injection), auth, async function(req, res, next){
         try{
             if(preWrite){
-                preWrite(req)
+                await preWrite(req)
             }
             req.body.createdBy = req.restify.userId
             req.body.createdAt = new Date()
@@ -104,7 +112,7 @@ function createApi({router, auth, path, injection, Model, querySchema, preWrite}
     router.patch(path + '/:_id', injectionMiddleware('patch', injection), auth, async function(req, res, next){
         try{
             if(preWrite){
-                preWrite(req)
+                await preWrite(req)
             }
             req.body.updatedBy = req.restify.userId
             req.body.updatedAt = new Date()
