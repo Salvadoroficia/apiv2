@@ -7,6 +7,7 @@ const jwtToken = require('jsonwebtoken')
 const { createApi } = require('./restify')
 const { A } = require('./model')
 const { Memorandum } = require('./models/memorandum')
+const { Staff, Coordinator} = require('./models/staff')
 const { User } = require('./models/user')
 const { auth } = require('./auth')
 
@@ -19,17 +20,11 @@ app.use('/api/protected', jwt({secret: 'secret' /*process.env.SECRET*/, requestP
 
 const router = express.Router();
 
-/*const querySchema = new Schema({
-    a: {
-      type: RegExp//String,
-    }
-})
-*/
-
 const querySchema = {
     a: {
-        type: RegExp//String,
-      }
+        type: RegExp
+      },
+    limit: {max: 100}
 }
 
 createApi({
@@ -58,7 +53,8 @@ const queryMemorandumSchema = {
         type: Date,
         paths: ['date'],
         operator: '$lte'
-    }
+    },
+    limit: {max: 20}
 }
 
 createApi({
@@ -106,13 +102,17 @@ app.post('/api/login', async function(req, res){
     if(valid){
         let token = {
             userId: email,
-            role: user.role,
-            name: user.name
+            role: user.role
         }
         if(user.role === 'coordinadora'){
-            token.sede = 'cartagena'
+            const staff = await Coordinator.findOne({email}, 'name sede', {lean: true})
+            token.sede = staff.sede
+            token.name = staff.name
+        }else{
+            const base = await Staff.findOne({email}, 'name', {lean: true})
+            token.name = base.name
         }
-        token = jwtToken.sign(token, process.env.SECRET)
+        token = await jwtToken.sign(token, process.env.SECRET)
         return res.json({jwt: token, role: user.role, name: user.name})
     }else{
         return res.json({error: 'password not valid'})

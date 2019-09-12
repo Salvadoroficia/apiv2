@@ -4,6 +4,7 @@ const TEASchema = new mongoose.Schema({
     name: String,
     surname: String,
     nameSearch: String,
+    school: String,
     dateOfBirth: Date,
     therapists: [String],
     sede: String,
