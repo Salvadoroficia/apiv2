@@ -98,7 +98,7 @@ createApi({
 app.post('/api/login', async function(req, res){
     const email = req.body.email
     const password = req.body.password
-    const user = await User.findOne({email}, 'password role', {lean: true})
+    const user = await User.findOne({email}, 'password role name', {lean: true})
     if(!user){
         return res.json({error: 'user not found'})
     }
@@ -107,10 +107,13 @@ app.post('/api/login', async function(req, res){
         let token = {
             userId: email,
             role: user.role,
-            //sede: 'cartagena'
+            name: user.name
+        }
+        if(user.role === 'coordinadora'){
+            token.sede = 'cartagena'
         }
         token = jwtToken.sign(token, process.env.SECRET)
-        return res.json({jwt: 'jwt', role: user.role})
+        return res.json({jwt: token, role: user.role, name: user.name})
     }else{
         return res.json({error: 'password not valid'})
     }
