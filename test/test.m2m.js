@@ -1,10 +1,19 @@
-const mongoose = require('mongoose')
 const { assert } = require('chai')
 const { T, H, TH } = require('../model')
 const axios = require('axios')
-const qs = require('qs')
 
-const uri = 'mongodb://localhost:27017/test'
+function createHeader(){
+    let token = {
+        userId: 'coord@k.es',
+        role: 'jefa',
+        sede: 'cartagena'
+    }
+    token = jwt.sign(token, 'secret')
+    return {
+        Authorization: "Bearer " + token
+    }
+}
+
 let t = null
 let h1 = null
 let h2 = null
@@ -12,8 +21,8 @@ let th1 = null
 let th2 = null
 
 before(async ()=>{
-    await mongoose.connect(uri, {useNewUrlParser: true})
-    await mongoose.connection.db.dropDatabase('test')
+    //await mongoose.connect(uri, {useNewUrlParser: true})
+    //await mongoose.connection.db.dropDatabase('test')
 
     let toDelete = null
 
@@ -33,14 +42,14 @@ before(async ()=>{
 })
 
 after(async ()=>{
-    await mongoose.connection.close()
+    //await mongoose.connection.close()
 })
 
 describe('suite get post', ()=>{
     it('test get', async ()=>{
         ret = await axios.get('http://localhost:3000/api/m2m/xxx/right/' + t._id + '/?fields=x')
         assert.deepEqual(ret.data.map(x=>{
-            return x.h.x
+            return x.x
         }), ['111', '222'])
     })
 

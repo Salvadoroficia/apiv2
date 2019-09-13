@@ -1,6 +1,7 @@
 const mongoose = require('mongoose')
 
 const UserSchema = new mongoose.Schema({
+    status: String, //active, inactive, pendingVerification
     email: {type: String, required: true},
     name: String,
     sede: String,

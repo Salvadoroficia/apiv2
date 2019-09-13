@@ -19,11 +19,5 @@ const Therapist = Staff.discriminator('Therapist', new mongoose.Schema({
     sede: String,
     isCoordinator: Boolean    
 }))
-/*
-const Coordinator = Staff.discriminator('Coordinator', new mongoose.Schema({
-    phone: String,
-    car: String,
-    sede: String
-}))
-*/
+
 module.exports = { Therapist }

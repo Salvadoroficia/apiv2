@@ -126,7 +126,11 @@ m2mApi({
     path: '/api/m2m/xxx',
     Model: TH,
     left: 't',
-    right: 'h'
+    right: 'h',
+    auth,
+    injection: function(method){
+        return {path: 'm2m:xxx:' + method}
+    }
 })
 
 app.use(router);

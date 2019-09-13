@@ -3,6 +3,9 @@ const { TEA } = require('./models/tea')
 
 const authTable = {
     'jefa': {
+        'm2m:xxx:get': async ()=>true,
+        'm2m:xxx:delete':async ()=>true,
+        'm2m:xxx:post': async ()=>true,
         'user:memorandum:patch': async function(req){
             return true
         },
