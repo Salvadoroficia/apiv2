@@ -23,4 +23,23 @@ const ASchema = new mongoose.Schema({
 })
 const A = mongoose.model('A', ASchema)
 
-module.exports = {A, B}
+const TSchema = new mongoose.Schema({
+    x: String    
+})
+
+const T = mongoose.model('T', TSchema)
+
+const HSchema = new mongoose.Schema({
+    x: String
+})
+const H = mongoose.model('H', HSchema)
+
+const THSchema = new mongoose.Schema({
+    t: { type: mongoose.ObjectId, ref: T },
+    h: { type: mongoose.ObjectId, ref: H }
+})
+
+const TH = mongoose.model('TH', THSchema)
+
+
+module.exports = {A, B, T, H, TH}

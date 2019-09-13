@@ -124,4 +124,51 @@ function createApi({router, auth, path, injection, Model, querySchema, preWrite,
     })
 }
 
-module.exports = { createApi, populate }
+function m2mApi({router, path, left, right, Model}){
+    router.get(path + '/left/:_id', query(), async function(req, res, next){
+        try{
+            const {select} = req.querymen
+            select['_id'] = 1
+            const rel = await Model.find({[right]: req.params._id})
+            const ret = await Model.populate(rel, {path: left, select, lean: true}) //execPopulate
+            res.json(ret)
+        }catch(err){
+            next(err)
+        }
+    })
+
+    router.get(path + '/right/:_id', query(), async function(req, res, next){
+        try{
+            const {select} = req.querymen
+            select['_id'] = 1
+            const rel = await Model.find({[left]: req.params._id})
+            const ret = await Model.populate(rel, {path: right, select, lean: true})
+            res.json(ret)
+        }catch(err){
+            next(err)
+        }
+    })
+
+    router.delete(path + '/:_id', async function(req, res, next){
+        try{
+            await Model.deleteOne({_id: req.params._id})
+            res.end()
+        }catch(err){
+            next(err)
+        }
+    })
+
+    router.post(path, async function(req, res, next){
+        try{
+            //req.body.createdBy = req.restify.userId
+            //req.body.createdAt = new Date()
+            const m = new Model(req.body)
+            await m.save()
+            res.json({_id: m._id})
+        }catch(err){
+            next(err)
+        }
+    })
+}
+
+module.exports = { createApi, populate, m2mApi }

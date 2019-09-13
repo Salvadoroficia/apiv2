@@ -4,10 +4,10 @@ const jwt = require('express-jwt')
 const mongoose = require('mongoose')
 const bcrypt = require('bcryptjs')
 const jwtToken = require('jsonwebtoken')
-const { createApi } = require('./restify')
-const { A } = require('./model')
+const { createApi, m2mApi } = require('./restify')
+const { A, TH } = require('./model')
 const { Memorandum } = require('./models/memorandum')
-const { Staff, Coordinator} = require('./models/staff')
+//const { Staff, Coordinator} = require('./models/staff')
 const { User } = require('./models/user')
 const { auth } = require('./auth')
 
@@ -94,7 +94,7 @@ createApi({
 app.post('/api/login', async function(req, res){
     const email = req.body.email
     const password = req.body.password
-    const user = await User.findOne({email}, 'password role name', {lean: true})
+    const user = await User.findOne({email}, 'password role name sede', {lean: true})
     if(!user){
         return res.json({error: 'user not found'})
     }
@@ -102,21 +102,31 @@ app.post('/api/login', async function(req, res){
     if(valid){
         let token = {
             userId: email,
-            role: user.role
+            role: user.role,
+            name: user.name,
+            sede: user.sede
         }
-        if(user.role === 'coordinadora'){
+        /*if(user.role === 'coordinadora'){
             const staff = await Coordinator.findOne({email}, 'name sede', {lean: true})
             token.sede = staff.sede
             token.name = staff.name
         }else{
             const base = await Staff.findOne({email}, 'name', {lean: true})
             token.name = base.name
-        }
+        }*/
         token = await jwtToken.sign(token, process.env.SECRET)
         return res.json({jwt: token, role: user.role, name: user.name})
     }else{
         return res.json({error: 'password not valid'})
     }
+})
+
+m2mApi({
+    router,
+    path: '/api/m2m/xxx',
+    Model: TH,
+    left: 't',
+    right: 'h'
 })
 
 app.use(router);

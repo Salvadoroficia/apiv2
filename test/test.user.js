@@ -21,8 +21,8 @@ function createHeader(){
 }
 
 before(async ()=>{
-    const coordinator = new Coordinator({name: 'miguel', sede: 'murcia', email: 'miguel@alarcos.es'})
-    await coordinator.save()
+    //const coordinator = new Coordinator({name: 'miguel', sede: 'murcia', email: 'miguel@alarcos.es'})
+    //await coordinator.save()
 })
 
 
@@ -30,9 +30,11 @@ describe('test suite for user', ()=>{
     it('test pass post compare', async ()=>{
         ret = await axios.post('http://localhost:3000/api/protected/user', 
             {
+                name: 'miguel',
                 email: 'miguel@alarcos.es',
                 password: 'ssssh!',
-                role: 'coordinadora'
+                role: 'coordinadora',
+                sede: 'murcia'
             },
             {
                 headers: createHeader(),
