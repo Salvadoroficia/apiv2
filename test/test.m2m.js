@@ -57,6 +57,16 @@ describe('suite get post delete', ()=>{
         }), ['111', '222'])
     })
 
+    it('test get left', async ()=>{
+        ret = await axios.get('http://localhost:3000/api/protected/m2m/xxx/left/' + h1._id + '/?fields=x',       
+        {
+            headers: createHeader()
+        })
+        assert.deepEqual(ret.data.map(x=>{
+            return x.x
+        }), ['miguel'])
+    })
+
     it('test post', async ()=>{
         const ret = await axios.post('http://localhost:3000/api/protected/m2m/xxx', {
             t: t._id,
