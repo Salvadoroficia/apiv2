@@ -1,6 +1,7 @@
 const { assert } = require('chai')
 const { T, H, TH } = require('../model')
 const axios = require('axios')
+const jwt = require('jsonwebtoken')
 
 function createHeader(){
     let token = {
@@ -45,18 +46,24 @@ after(async ()=>{
     //await mongoose.connection.close()
 })
 
-describe('suite get post', ()=>{
+describe('suite get post delete', ()=>{
     it('test get', async ()=>{
-        ret = await axios.get('http://localhost:3000/api/m2m/xxx/right/' + t._id + '/?fields=x')
+        ret = await axios.get('http://localhost:3000/api/protected/m2m/xxx/right/' + t._id + '/?fields=x',       
+        {
+            headers: createHeader()
+        })
         assert.deepEqual(ret.data.map(x=>{
             return x.x
         }), ['111', '222'])
     })
 
     it('test post', async ()=>{
-        const ret = await axios.post('http://localhost:3000/api/m2m/xxx', {
+        const ret = await axios.post('http://localhost:3000/api/protected/m2m/xxx', {
             t: t._id,
             h: h3._id
+        },        
+        {
+            headers: createHeader()
         })
         toDelete = ret.data._id
         const m = await TH.findById(ret.data._id)
@@ -65,7 +72,10 @@ describe('suite get post', ()=>{
     })
 
     it('test delete', async ()=>{
-        await axios.delete('http://localhost:3000/api/m2m/xxx/' + toDelete)
+        await axios.delete('http://localhost:3000/api/protected/m2m/xxx/' + toDelete,
+        {
+            headers: createHeader()
+        })
         const m = await TH.findById(toDelete)
         assert.isNull(m)
     })

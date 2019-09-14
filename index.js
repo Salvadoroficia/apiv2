@@ -123,7 +123,7 @@ app.post('/api/login', async function(req, res){
 
 m2mApi({
     router,
-    path: '/api/m2m/xxx',
+    path: '/api/protected/m2m/xxx',
     Model: TH,
     left: 't',
     right: 'h',

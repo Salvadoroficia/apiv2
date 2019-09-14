@@ -125,8 +125,7 @@ function createApi({router, auth, path, injection, Model, querySchema, preWrite,
 }
 
 function m2mApi({router, path, left, right, Model, auth, injection}){
-    //router.get(path + '/left/:_id', injectionMiddleware('get', injection), auth, query(), async function(req, res, next){
-        router.get(path + '/left/:_id', query(), async function(req, res, next){    
+    router.get(path + '/left/:_id', injectionMiddleware('get', injection), auth, query(), async function(req, res, next){
         try{
             const {select} = req.querymen
             select['_id'] = 1
@@ -138,8 +137,7 @@ function m2mApi({router, path, left, right, Model, auth, injection}){
         }
     })
 
-    //router.get(path + '/right/:_id', injectionMiddleware('get', injection), auth, query(), async function(req, res, next){
-    router.get(path + '/right/:_id', query(), async function(req, res, next){
+    router.get(path + '/right/:_id', injectionMiddleware('get', injection), auth, query(), async function(req, res, next){
         try{
             const {select} = req.querymen
             select['_id'] = 1
@@ -151,8 +149,7 @@ function m2mApi({router, path, left, right, Model, auth, injection}){
         }
     })
 
-    //router.delete(path + '/:_id', injectionMiddleware('delete', injection), auth, async function(req, res, next){
-    router.delete(path + '/:_id', async function(req, res, next){
+    router.delete(path + '/:_id', injectionMiddleware('delete', injection), auth, async function(req, res, next){    
         try{
             await Model.deleteOne({_id: req.params._id})
             res.end()
@@ -161,8 +158,7 @@ function m2mApi({router, path, left, right, Model, auth, injection}){
         }
     })
 
-    //router.post(path, injectionMiddleware('post', injection), auth, async function(req, res, next){
-    router.post(path, async function(req, res, next){    
+    router.post(path, injectionMiddleware('post', injection), auth, async function(req, res, next){
         try{
             //req.body.createdBy = req.restify.userId
             //req.body.createdAt = new Date()
