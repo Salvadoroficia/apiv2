@@ -1,4 +1,5 @@
 var express = require('express')
+const cors = require('cors')
 var bodyParser = require('body-parser')
 const jwt = require('express-jwt')
 const mongoose = require('mongoose')
@@ -14,11 +15,16 @@ const { auth } = require('./auth')
 const uri = 'mongodb://localhost:27017/test'
 
 const app = express()
+app.use(cors())
 app.use(bodyParser.json())
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use('/api/protected', jwt({secret: 'secret' /*process.env.SECRET*/, requestProperty: 'token'}))
 
 const router = express.Router();
+
+router.get('/api/protected/test', async function(req, res){
+    res.json({ok: true})
+})
 
 const querySchema = {
     a: {
@@ -44,6 +50,9 @@ createApi({
 
 
 const queryMemorandumSchema = {
+    tea_id: {
+        type: String
+    },
     dateInit: {
         type: Date,
         paths: ['date'],
@@ -54,7 +63,7 @@ const queryMemorandumSchema = {
         paths: ['date'],
         operator: '$lte'
     },
-    limit: {max: 20}
+    //limit: {max: 20}
 }
 
 createApi({
@@ -62,6 +71,7 @@ createApi({
     auth,
     path: '/api/protected/memorandum',
     Model: Memorandum,
+    required: ['tea_id'],
     preWrite: (req) => {
         req.body.author = req.restify.userId
     },

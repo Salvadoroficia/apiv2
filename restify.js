@@ -1,8 +1,16 @@
 const { middleware: query } = require('querymen')
 
-function securize(req, res, next){
-    req.querymen.query = {$and: [req.querymen.query, req.restify.authResult]}
-    next()
+function securize(required){
+    required = required || []
+    return function securize(req, res, next){
+        for(let k of required){
+            if(req.querymen.query[k] === undefined){
+                return next(new Error('required ' + k))
+            }
+        }
+        req.querymen.query = {$and: [req.querymen.query, req.restify.authResult]}
+        next()
+    }
 }
 
 function populate(req, res, next){
@@ -60,8 +68,8 @@ function injectionMiddleware(method, f){
     }
 }
 
-function createApi({router, auth, path, injection, Model, querySchema, preWrite, private}){
-    router.get(path, injectionMiddleware('get', injection), auth, query(querySchema), securize, async function(req, res, next){
+function createApi({router, auth, path, injection, Model, querySchema, required, preWrite, private}){
+    router.get(path, injectionMiddleware('get', injection), auth, query(querySchema), securize(required), async function(req, res, next){
         try{
             const {query, select, cursor} = req.querymen
             for(let key of private || []){
