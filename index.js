@@ -8,6 +8,7 @@ const jwtToken = require('jsonwebtoken')
 const { createApi, m2mApi } = require('./restify')
 const { A, TH } = require('./model')
 const { Memorandum } = require('./models/memorandum')
+const { TEA } = require('./models/tea')
 //const { Staff, Coordinator} = require('./models/staff')
 const { User } = require('./models/user')
 const { auth } = require('./auth')
@@ -78,6 +79,17 @@ createApi({
     querySchema: queryMemorandumSchema,
     injection: function(method){
         return {path: 'user:memorandum:' + method}
+    }
+})
+
+createApi({
+    router,
+    auth,
+    path: '/api/protected/tea',
+    Model: TEA,
+    querySchema: {surname: {type: RegExp}},
+    injection: function(method){
+        return {path: 'tea:' + method}
     }
 })
 
