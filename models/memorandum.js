@@ -2,11 +2,13 @@ const mongoose = require('mongoose')
 const { TEA } = require('./tea')
 
 const MemorandumSchema = new mongoose.Schema({
-    text: {type: String, required: true},
+    //text: {type: String, required: true},
+    text: String,
     tea_id: { type: mongoose.ObjectId, ref: TEA },
     date: Date,
     author: String,
-    sede: String,
+    userId: String,
+    //sede: String,
     createdBy: String,
     createdAt: Date,
     updatedBy: String,

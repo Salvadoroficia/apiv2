@@ -74,7 +74,15 @@ createApi({
     Model: Memorandum,
     required: ['tea_id'],
     preWrite: (req) => {
-        req.body.author = req.restify.userId
+        if(Array.isArray(req.body)){
+            for(let v of req.body){
+                v.author = req.restify.name
+                v.userId = req.restify.userId
+            }
+        }else{
+            req.body.author = req.restify.name
+            req.body.userId = req.restify.userId
+        }
     },
     querySchema: queryMemorandumSchema,
     injection: function(method){
@@ -159,7 +167,7 @@ app.use(router);
 
 app.use(function(err, req, res, next){
     console.log('error cazado', err)
-    res.json({error: err})
+    res.status(400).json({error: err})
 })
 // ##
 

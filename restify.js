@@ -50,8 +50,7 @@ function populate(req, res, next){
 }
 
 function injectionMiddleware(method, f){
-    //let payload = { method, authResult: {}, userId: 'miguel' }
-    let payload = { method, userId: 'miguel' }
+    let payload = { method} //, userId: 'miguel' }
     
     if(typeof f === 'function'){
         payload = {...payload, ...f(method)}
@@ -60,7 +59,7 @@ function injectionMiddleware(method, f){
     }
     return function(req, res, next){
         try{
-            req.restify = payload
+            req.restify = {...payload, ...req.token}
             next()
         }catch(err){
             next(err)
@@ -107,11 +106,20 @@ function createApi({router, auth, path, injection, Model, querySchema, required,
             if(preWrite){
                 await preWrite(req)
             }
-            req.body.createdBy = req.restify.userId
-            req.body.createdAt = new Date()
-            const m = new Model(req.body)
-            await m.save()
-            res.json({_id: m._id})
+            if(Array.isArray(req.body)){
+                for(let v of req.body){
+                    v.createdBy = req.restify.userId
+                    v.createdAt = new Date()        
+                }
+                const ret = await Model.insertMany(req.body) //.create(req.body)
+                res.json(ret.map(x => x._id))
+            }else{
+                req.body.createdBy = req.restify.userId
+                req.body.createdAt = new Date()
+                const m = new Model(req.body)
+                await m.save()
+                res.json({_id: m._id})
+            }
         }catch(err){
             next(err)
         }
@@ -125,6 +133,15 @@ function createApi({router, auth, path, injection, Model, querySchema, required,
             req.body.updatedBy = req.restify.userId
             req.body.updatedAt = new Date()
             await Model.updateOne({_id: req.params._id}, req.body)
+            res.end()
+        }catch(err){
+            next(err)
+        }
+    })
+
+    router.delete(path + '/:_id', injectionMiddleware('delete', injection), auth, async function(req, res, next){
+        try{
+            await Model.deleteOne({_id: req.params._id})
             res.end()
         }catch(err){
             next(err)

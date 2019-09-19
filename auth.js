@@ -19,6 +19,9 @@ const authTable = {
         'user:memorandum:post': async function(req){
             return true
         },
+        'user:memorandum:delete': async function(req){
+            return true
+        },
         'user:post': async function(req){
             return true
         },

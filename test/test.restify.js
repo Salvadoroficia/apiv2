@@ -12,6 +12,7 @@ let b = null
 function createHeader(){
     let token = {
         userId: 'coord@k.es',
+        name: 'miguel',
         role: 'jefa',
         sede: 'cartagena'
     }
@@ -177,6 +178,15 @@ describe('suite post', ()=>{
             headers: createHeader()
         })
         const p = await A.findById(ret.data._id)
-        assert.deepEqual({a: p.a, c: p.c, author: p.author }, {a: 'game over', c: 54321, author: 'miguel'}) 
+        assert.deepEqual({a: p.a, c: p.c, author: p.author }, {a: 'game over', c: 54321, author: 'coord@k.es'}) 
+    })
+
+    it('test post many', async ()=>{
+        const body = [{a: 'game over', c: 100}, {a: 'insert coin', c: 100}]
+        ret = await axios.post('http://localhost:3000/api/protected/a', body, {
+            headers: createHeader()
+        })
+        const p = await A.find({c: 100})
+        assert.equal(p.length, 2)        
     })
 })
