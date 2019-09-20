@@ -1,17 +1,27 @@
 const { middleware: query } = require('querymen')
 
-function securize(req, res, next){
-    req.querymen.query = {$and: [req.querymen.query, req.restify.authResult]}
-    next()
+function securize(required){
+    required = required || []
+    return function securize(req, res, next){
+        for(let k of required){
+            if(req.querymen.query[k] === undefined){
+                return next(new Error('required ' + k))
+            }
+        }
+        req.querymen.query = {$and: [req.querymen.query, req.restify.authResult]}
+        next()
+    }
 }
 
 function populate(req, res, next){
     let path = null
     let field = null
     let splitted = []
+    const populateKeys = new Set()
     const select = Object.keys(req.querymen.select).reduce((obj, v)=>{ 
         splitted = v.match(/(.+)\.(.+)/)
         if(splitted === null) return obj
+        populateKeys.add(v)
         //splitted = v.split('.')
         path = splitted[1]
         field = splitted[2]
@@ -19,8 +29,13 @@ function populate(req, res, next){
             req.querymen.select[v] === 1){
             obj[path] = {...obj[path], [field]: 1}
         }
+        //delete req.querymen.select[v]
         return obj
     }, {})
+
+    for(let key of populateKeys){
+        delete req.querymen.select[key]
+    }
 
     let aux = null
     const result = Object.keys(select).reduce((arr, v)=>{
@@ -35,7 +50,8 @@ function populate(req, res, next){
 }
 
 function injectionMiddleware(method, f){
-    let payload = { method, authResult: {} }
+    let payload = { method} //, userId: 'miguel' }
+    
     if(typeof f === 'function'){
         payload = {...payload, ...f(method)}
     }else{
@@ -43,7 +59,7 @@ function injectionMiddleware(method, f){
     }
     return function(req, res, next){
         try{
-            req.restify = {method, payload}
+            req.restify = {...payload, ...req.token}
             next()
         }catch(err){
             next(err)
@@ -51,10 +67,14 @@ function injectionMiddleware(method, f){
     }
 }
 
-function createApi({router, auth, path, injection, Model, querySchema}){
-    router.get(path, injectionMiddleware('get', injection), auth, query(querySchema), securize, async function(req, res, next){
+function createApi({router, auth, path, injection, Model, querySchema, required, preWrite, private}){
+    router.get(path, injectionMiddleware('get', injection), auth, query(querySchema), securize(required), async function(req, res, next){
         try{
             const {query, select, cursor} = req.querymen
+            for(let key of private || []){
+                delete select[key]
+            }
+            select['_id'] = 1
             const ret = await Model.find(query, select, cursor).lean()
             res.json(ret)
         }catch(err){
@@ -66,8 +86,12 @@ function createApi({router, auth, path, injection, Model, querySchema}){
     router.get(path + '/:_id', injectionMiddleware('getOne', injection), auth, query(), populate, async function(req, res, next){
         try{
             const {select} = req.querymen
+            for(let key of private || []){
+                delete select[key]
+            }
+            select['_id'] = 1
             let ret = await Model.findById(req.params._id, select) //, {lean: true}
-            const populate = req.restify.populate
+            const populate = req.restify.populate            
             if(populate){
                 await ret.populate(populate).execPopulate()
             }
@@ -79,9 +103,23 @@ function createApi({router, auth, path, injection, Model, querySchema}){
 
     router.post(path, injectionMiddleware('post', injection), auth, async function(req, res, next){
         try{
-            const m = new Model(req.body)
-            await m.save()
-            res.json({_id: m._id})
+            if(preWrite){
+                await preWrite(req)
+            }
+            if(Array.isArray(req.body)){
+                for(let v of req.body){
+                    v.createdBy = req.restify.userId
+                    v.createdAt = new Date()        
+                }
+                const ret = await Model.insertMany(req.body) //.create(req.body)
+                res.json(ret.map(x => x._id))
+            }else{
+                req.body.createdBy = req.restify.userId
+                req.body.createdAt = new Date()
+                const m = new Model(req.body)
+                await m.save()
+                res.json({_id: m._id})
+            }
         }catch(err){
             next(err)
         }
@@ -89,7 +127,21 @@ function createApi({router, auth, path, injection, Model, querySchema}){
 
     router.patch(path + '/:_id', injectionMiddleware('patch', injection), auth, async function(req, res, next){
         try{
+            if(preWrite){
+                await preWrite(req)
+            }
+            req.body.updatedBy = req.restify.userId
+            req.body.updatedAt = new Date()
             await Model.updateOne({_id: req.params._id}, req.body)
+            res.end()
+        }catch(err){
+            next(err)
+        }
+    })
+
+    router.delete(path + '/:_id', injectionMiddleware('delete', injection), auth, async function(req, res, next){
+        try{
+            await Model.deleteOne({_id: req.params._id})
             res.end()
         }catch(err){
             next(err)
@@ -97,4 +149,51 @@ function createApi({router, auth, path, injection, Model, querySchema}){
     })
 }
 
-module.exports = { createApi, populate }
+function m2mApi({router, path, left, right, Model, auth, injection}){
+    router.get(path + '/left/:_id', injectionMiddleware('get', injection), auth, query(), async function(req, res, next){
+        try{
+            const {select} = req.querymen
+            select['_id'] = 1
+            const rel = await Model.find({[right]: req.params._id})
+            const ret = await Model.populate(rel, {path: left, select, lean: true})
+            res.json(ret.map(x=>x[left]))
+        }catch(err){
+            next(err)
+        }
+    })
+
+    router.get(path + '/right/:_id', injectionMiddleware('get', injection), auth, query(), async function(req, res, next){
+        try{
+            const {select} = req.querymen
+            select['_id'] = 1
+            const rel = await Model.find({[left]: req.params._id})
+            const ret = await Model.populate(rel, {path: right, select, lean: true})
+            res.json(ret.map(x=>x[right]))
+        }catch(err){
+            next(err)
+        }
+    })
+
+    router.delete(path + '/:_id', injectionMiddleware('delete', injection), auth, async function(req, res, next){    
+        try{
+            await Model.deleteOne({_id: req.params._id})
+            res.end()
+        }catch(err){
+            next(err)
+        }
+    })
+
+    router.post(path, injectionMiddleware('post', injection), auth, async function(req, res, next){
+        try{
+            //req.body.createdBy = req.restify.userId
+            //req.body.createdAt = new Date()
+            const m = new Model(req.body)
+            await m.save()
+            res.json({_id: m._id})
+        }catch(err){
+            next(err)
+        }
+    })
+}
+
+module.exports = { createApi, populate, m2mApi }
