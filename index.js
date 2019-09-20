@@ -13,17 +13,17 @@ const { TEA } = require('./models/tea')
 const { User } = require('./models/user')
 const { auth } = require('./auth')
 
-const uri = 'mongodb://localhost:27017/test'
+const uri = process.env.DB_URI || 'mongodb://localhost:27017/test'
 
 const app = express()
 app.use(cors())
 app.use(bodyParser.json())
 app.use(bodyParser.urlencoded({ extended: true }))
-app.use('/api/protected', jwt({secret: 'secret' /*process.env.SECRET*/, requestProperty: 'token'}))
+app.use('/api/protected', jwt({secret: process.env.SECRET, requestProperty: 'token'}))
 
 const router = express.Router();
 
-router.get('/api/protected/test', async function(req, res){
+router.get('/api/test', async function(req, res){
     res.json({ok: true})
 })
 
@@ -178,8 +178,11 @@ db.on('error', console.error.bind(console, 'connection error:'))
 db.once('open', function() {
   console.log('we are connected!')
 
-  app.listen(3000, function() {
-      console.log("Express server listening on port 3000");
+  const port = process.env.PORT || 3000
+
+  app.listen(port, function() {
+      console.log(process.env.NODE_ENV)
+      console.log("Express server listening on port " + port);
   })
   
 })
