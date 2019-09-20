@@ -29,7 +29,7 @@ after(async ()=>{
 describe('suite path user:memorandum, coordinadora murcia', ()=>{
     it('test simple pass patch', async ()=>{
         
-        const f = authTable['coordinadora']['user:memorandum:patch']
+        const f = authTable['coordinadora']['tea:memorandum:patch']
         const req = {
             params: {
                 _id: mem._id
@@ -45,7 +45,7 @@ describe('suite path user:memorandum, coordinadora murcia', ()=>{
 
     it('test simple not pass patch', async ()=>{
         
-        const f = authTable['coordinadora']['user:memorandum:patch']
+        const f = authTable['coordinadora']['tea:memorandum:patch']
         const req = {
             params: {
                 _id: mem._id
@@ -61,7 +61,7 @@ describe('suite path user:memorandum, coordinadora murcia', ()=>{
 
     it('test simple pass post', async ()=>{
         
-        const f = authTable['coordinadora']['user:memorandum:post']
+        const f = authTable['coordinadora']['tea:memorandum:post']
         const req = {
             body: {
                 tea_id: tea._id
@@ -78,7 +78,7 @@ describe('suite path user:memorandum, coordinadora murcia', ()=>{
 
     it('test simple not pass post', async ()=>{
         
-        const f = authTable['coordinadora']['user:memorandum:post']
+        const f = authTable['coordinadora']['tea:memorandum:post']
         const req = {
             body: {
                 tea_id: tea._id
@@ -97,7 +97,7 @@ describe('suite path user:memorandum, coordinadora murcia', ()=>{
 
 describe('suite path user:memorandum, terapeuta', ()=>{
     it('test simple pass get', async ()=>{
-        const f = authTable['terapeuta']['user:memorandum:get']
+        const f = authTable['terapeuta']['tea:memorandum:get']
         const req = {
             query: {
                 tea_id: tea._id
@@ -112,7 +112,7 @@ describe('suite path user:memorandum, terapeuta', ()=>{
     })
 
     it('test simple not pass get', async ()=>{
-        const f = authTable['terapeuta']['user:memorandum:get']
+        const f = authTable['terapeuta']['tea:memorandum:get']
         const req = {
             query: {
                 tea_id: tea._id
@@ -128,7 +128,7 @@ describe('suite path user:memorandum, terapeuta', ()=>{
 
     it('test simple pass patch', async ()=>{
         
-        const f = authTable['terapeuta']['user:memorandum:patch']
+        const f = authTable['terapeuta']['tea:memorandum:patch']
         const req = {
             params: {
                 _id: mem._id
@@ -144,7 +144,7 @@ describe('suite path user:memorandum, terapeuta', ()=>{
 
     it('test simple not pass patch', async ()=>{
         
-        const f = authTable['terapeuta']['user:memorandum:patch']
+        const f = authTable['terapeuta']['tea:memorandum:patch']
         const req = {
             params: {
                 _id: mem._id
@@ -160,7 +160,7 @@ describe('suite path user:memorandum, terapeuta', ()=>{
 
     it('test simple pass post', async ()=>{
         
-        const f = authTable['terapeuta']['user:memorandum:post']
+        const f = authTable['terapeuta']['tea:memorandum:post']
         const req = {
             body: {
                 tea_id: tea._id
@@ -176,7 +176,7 @@ describe('suite path user:memorandum, terapeuta', ()=>{
 
     it('test simple not pass post', async ()=>{
         
-        const f = authTable['terapeuta']['user:memorandum:post']
+        const f = authTable['terapeuta']['tea:memorandum:post']
         const req = {
             body: {
                 tea_id: tea._id

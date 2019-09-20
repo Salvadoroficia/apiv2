@@ -45,7 +45,7 @@ createApi({
     },
     querySchema,
     injection: function(method){
-        return {path: 'user:memorandum:' + method}
+        return {path: 'tea:memorandum:' + method}
     }
 })
 
@@ -86,7 +86,7 @@ createApi({
     },
     querySchema: queryMemorandumSchema,
     injection: function(method){
-        return {path: 'user:memorandum:' + method}
+        return {path: 'tea:memorandum:' + method}
     }
 })
 

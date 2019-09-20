@@ -7,19 +7,19 @@ const authTable = {
         'm2m:xxx:get': async ()=>true,
         'm2m:xxx:delete':async ()=>true,
         'm2m:xxx:post': async ()=>true,
-        'user:memorandum:patch': async function(req){
+        'tea:memorandum:patch': async function(req){
             return true
         },
-        'user:memorandum:get': async function(req){
+        'tea:memorandum:get': async function(req){
             return {}
         },
-        'user:memorandum:getOne': async function(req){
+        'tea:memorandum:getOne': async function(req){
             return {}
         },
-        'user:memorandum:post': async function(req){
+        'tea:memorandum:post': async function(req){
             return true
         },
-        'user:memorandum:delete': async function(req){
+        'tea:memorandum:delete': async function(req){
             return true
         },
         'user:post': async function(req){
@@ -33,21 +33,21 @@ const authTable = {
         }
     },
     'terapeuta': {
-        'user:memorandum:patch': async function(req){
+        'tea:memorandum:patch': async function(req){
             const m = await Memorandum.findById(req.params._id, {author: 1}, {lean: true})
             if(m && m.author === req.token.userId){
                 return true
             }
             return false
         },
-        'user:memorandum:get': async function(req){
+        'tea:memorandum:get': async function(req){
             const t = await TEA.findById(req.query.tea_id, {therapists: 1}, {lean: true})
             if(t && t.therapists.includes(req.token.userId)){
                 return {}
             }
             return false
         },
-        'user:memorandum:post': async function(req){
+        'tea:memorandum:post': async function(req){
             const t = await TEA.findById(req.body.tea_id, {therapists: 1}, {lean: true})
             if(t && t.therapists.includes(req.token.userId)){
                 return true
@@ -56,17 +56,17 @@ const authTable = {
         }
     },
     'coordinadora': {
-        'user:memorandum:patch': async function(req){
+        'tea:memorandum:patch': async function(req){
             const m = await Memorandum.findById(req.params._id, {author: 1}, {lean: true})
             if(m && m.author === req.token.userId){
                 return true
             }
             return false
         },
-        'user:memorandum:get': async function(req){
+        'tea:memorandum:get': async function(req){
             return {sede: req.token.sede}
         },
-        'user:memorandum:post': async function(req){
+        'tea:memorandum:post': async function(req){
             const t = await TEA.findById(req.body.tea_id, {sede: 1}, {lean: true})
             if(t && t.sede === req.token.sede){
                 return true
