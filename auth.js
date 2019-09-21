@@ -3,6 +3,8 @@ const { TEA } = require('./models/tea')
 
 const authTable = {
     'jefa': {
+        'therapist:post': async ()=>true,
+
         'tea:get': async ()=>({}),
         'm2m:xxx:get': async ()=>true,
         'm2m:xxx:delete':async ()=>true,

@@ -9,7 +9,7 @@ const { createApi, m2mApi } = require('./restify')
 const { A, TH } = require('./model')
 const { Memorandum } = require('./models/memorandum')
 const { TEA } = require('./models/tea')
-//const { Staff, Coordinator} = require('./models/staff')
+const { Staff, Therapist} = require('./models/staff')
 const { User } = require('./models/user')
 const { auth } = require('./auth')
 
@@ -73,16 +73,10 @@ createApi({
     path: '/api/protected/memorandum',
     Model: Memorandum,
     required: ['tea_id'],
-    preWrite: (req) => {
-        if(Array.isArray(req.body)){
-            for(let v of req.body){
-                v.author = req.restify.name
-                v.userId = req.restify.userId
-            }
-        }else{
-            req.body.author = req.restify.name
-            req.body.userId = req.restify.userId
-        }
+    readOnly: ['tea_id'],
+    preWrite: (req, doc) => {
+        doc.author = req.restify.name
+        doc.userId = req.restify.userId
     },
     querySchema: queryMemorandumSchema,
     injection: function(method){
@@ -104,6 +98,26 @@ createApi({
 createApi({
     router,
     auth,
+    path: '/api/protected/therapist',
+    Model: Therapist,
+    querySchema: {},
+    injection: function(method){
+        return {path: 'therapist:' + method}
+    },
+    async postWrite(method, req){
+        const u = new User({
+            email: req.body.email, 
+            discriminator: 'terapeuta',
+            status: 'pendingVerification'
+        })
+        await u.save()
+    }
+})
+
+/*
+createApi({
+    router,
+    auth,
     path: '/api/protected/user',
     Model: User,
     querySchema: {},
@@ -120,32 +134,49 @@ createApi({
         }
     }
 })
+*/
+
+/*
+app.post('/api/change-password/:_id', async function(req, res){
+    let password = req.body.password
+    const salt = await bcrypt.genSalt(10)
+    password = await bcrypt.hash(password, salt)
+    const token = await Token.findById(req.params._id)
+    const userId = token.userId
+    await User.updateOne({_id: userId}, {password, status: 'active'})
+})*/
 
 app.post('/api/login', async function(req, res){
     const email = req.body.email
     const password = req.body.password
-    const user = await User.findOne({email}, 'password role name sede', {lean: true})
+    const user = await User.findOne({email}, 'password discriminator status', {lean: true})
     if(!user){
         return res.json({error: 'user not found'})
+    }
+    if(user.status !== 'active'){
+        return res.json({error: 'user is not active'})
     }
     const valid = await bcrypt.compare(password, user.password)
     if(valid){
         let token = {
             userId: email,
-            role: user.role,
-            name: user.name,
-            sede: user.sede
         }
-        /*if(user.role === 'coordinadora'){
-            const staff = await Coordinator.findOne({email}, 'name sede', {lean: true})
-            token.sede = staff.sede
-            token.name = staff.name
+        if(user.discriminator === 'terapeuta'){
+            const t = await Therapist.findOne({email}, 'name sede isCoordinator', {lean: true})
+            token.sede = t.sede
+            token.name = t.name
+            if(t.isCoordinator){
+                token.role = 'coordinadora'
+            }else{
+                token.role = 'terapeuta'
+            }
         }else{
-            const base = await Staff.findOne({email}, 'name', {lean: true})
+            const base = await Staff.findOne({email}, 'name role', {lean: true})
             token.name = base.name
-        }*/
+            token.role = base.role
+        }
         token = await jwtToken.sign(token, process.env.SECRET)
-        return res.json({jwt: token, role: user.role, name: user.name})
+        return res.json({jwt: token, role: user.role, name: user.name, email})
     }else{
         return res.json({error: 'password not valid'})
     }

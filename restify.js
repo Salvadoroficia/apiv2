@@ -67,7 +67,7 @@ function injectionMiddleware(method, f){
     }
 }
 
-function createApi({router, auth, path, injection, Model, querySchema, required, preWrite, private}){
+function createApi({router, auth, path, injection, Model, querySchema, required, readOnly, preWrite, private, postWrite}){
     router.get(path, injectionMiddleware('get', injection), auth, query(querySchema), securize(required), async function(req, res, next){
         try{
             const {query, select, cursor} = req.querymen
@@ -103,23 +103,35 @@ function createApi({router, auth, path, injection, Model, querySchema, required,
 
     router.post(path, injectionMiddleware('post', injection), auth, async function(req, res, next){
         try{
-            if(preWrite){
-                await preWrite(req)
-            }
             if(Array.isArray(req.body)){
                 for(let v of req.body){
+                    if(preWrite){
+                        await preWrite(req, v)
+                    }
                     v.createdBy = req.restify.userId
                     v.createdAt = new Date()        
                 }
-                const ret = await Model.insertMany(req.body) //.create(req.body)
+                const ret = await Model.insertMany(req.body)
+                if(postWrite){
+                    await postWrite('post', req)
+                }
                 res.json(ret.map(x => x._id))
             }else{
+                if(preWrite){
+                    await preWrite(req, req.body)
+                }
                 req.body.createdBy = req.restify.userId
                 req.body.createdAt = new Date()
                 const m = new Model(req.body)
                 await m.save()
+                if(postWrite){
+                    await postWrite('post', req)
+                }
                 res.json({_id: m._id})
             }
+            //if(postWrite){
+            //    await postWrite('post', req)
+            //}
         }catch(err){
             next(err)
         }
@@ -128,12 +140,18 @@ function createApi({router, auth, path, injection, Model, querySchema, required,
     router.patch(path + '/:_id', injectionMiddleware('patch', injection), auth, async function(req, res, next){
         try{
             if(preWrite){
-                await preWrite(req)
+                await preWrite(req, req.body)
             }
             req.body.updatedBy = req.restify.userId
             req.body.updatedAt = new Date()
+            for(let key of readOnly || []){
+                delete req.body[key]
+            }
             await Model.updateOne({_id: req.params._id}, req.body)
-            res.end()
+            if(postWrite){
+                await postWrite('patch', req)
+            }
+            res.end()            
         }catch(err){
             next(err)
         }
