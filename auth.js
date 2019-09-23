@@ -35,9 +35,19 @@ const authTable = {
         }
     },
     'terapeuta': {
+        'tea:get': async function(req){
+            return {therapists: req.token.userId}
+        },
+        'tea:memorandum:delete': async function(req){
+            const m = await Memorandum.findById(req.params._id, {userId: 1}, {lean: true})
+            if(m && m.userId === req.token.userId){
+                return true
+            }
+            return false
+        },
         'tea:memorandum:patch': async function(req){
-            const m = await Memorandum.findById(req.params._id, {author: 1}, {lean: true})
-            if(m && m.author === req.token.userId){
+            const m = await Memorandum.findById(req.params._id, {userId: 1}, {lean: true})
+            if(m && m.userId === req.token.userId){
                 return true
             }
             return false
@@ -84,11 +94,11 @@ async function auth(req, res, next){
 
         const f = authTable[req.token.role][req.restify.path]
         if(!f){
-            return next(new Error('not allowed!'))
+            return next(new Error('not allowed!' + req.token.role + ' ' + req.restify.path))
         }
         const ret = await f(req)
         if(ret === false){
-            return next(new Error('not allowed!'))
+            return next(new Error('not allowed!' + req.token.role + ' ' + req.restify.path))
         }else{
             req.restify.authResult = ret
             return next()

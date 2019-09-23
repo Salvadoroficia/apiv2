@@ -16,6 +16,7 @@ before(async ()=>{
     tea = new TEA({name: 'miguel', sede: 'murcia', therapists: ['th@k.es']})
     await tea.save()
     mem = new Memorandum({tea_id: tea._id,
+                          userId: 'th@k.es',
                           author: 'th@k.es', 
                           text: 'texto1'
                         })

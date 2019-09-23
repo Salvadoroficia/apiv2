@@ -198,7 +198,7 @@ app.use(router);
 
 app.use(function(err, req, res, next){
     console.log('error cazado', err)
-    res.status(400).json({error: err})
+    res.status(400).json({error: 'Error sin descripcion'})
 })
 // ##
 
