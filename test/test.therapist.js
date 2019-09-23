@@ -37,7 +37,6 @@ describe('test suite for therapist', ()=>{
             {
                 name: 'miguel',
                 email: 'miguel2@alarcos.es',
-                role: 'coordinadora',
                 sede: 'murcia',
                 isCoordinator: true
             },
