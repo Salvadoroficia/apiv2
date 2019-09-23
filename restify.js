@@ -54,6 +54,9 @@ function injectionMiddleware(method, f){
     
     if(typeof f === 'function'){
         payload = {...payload, ...f(method)}
+    }
+    else if(f === undefined){
+        payload = {}
     }else{
         payload = {...payload, ...f}
     }
@@ -67,8 +70,8 @@ function injectionMiddleware(method, f){
     }
 }
 
-function createApi({router, auth, path, injection, Model, querySchema, required, readOnly, preWrite, private, postWrite}){
-    router.get(path, injectionMiddleware('get', injection), auth, query(querySchema), securize(required), async function(req, res, next){
+function createApi({router, auth, path, injection, permission, Model, querySchema, required, readOnly, preWrite, private, postWrite}){
+    router.get(path, injectionMiddleware('get', injection), auth(permission + ':get'), query(querySchema), securize(required), async function(req, res, next){
         try{
             const {query, select, cursor} = req.querymen
             for(let key of private || []){
@@ -83,7 +86,7 @@ function createApi({router, auth, path, injection, Model, querySchema, required,
         }
     })
 
-    router.get(path + '/:_id', injectionMiddleware('getOne', injection), auth, query(), populate, async function(req, res, next){
+    router.get(path + '/:_id', injectionMiddleware('getOne', injection), auth(permission + ':getOne'), query(), populate, async function(req, res, next){
         try{
             const {select} = req.querymen
             for(let key of private || []){
@@ -101,7 +104,7 @@ function createApi({router, auth, path, injection, Model, querySchema, required,
         }
     })
 
-    router.post(path, injectionMiddleware('post', injection), auth, async function(req, res, next){
+    router.post(path, injectionMiddleware('post', injection), auth(permission + ':post'), async function(req, res, next){
         try{
             if(Array.isArray(req.body)){
                 for(let v of req.body){
@@ -137,7 +140,7 @@ function createApi({router, auth, path, injection, Model, querySchema, required,
         }
     })
 
-    router.patch(path + '/:_id', injectionMiddleware('patch', injection), auth, async function(req, res, next){
+    router.patch(path + '/:_id', injectionMiddleware('patch', injection), auth(permission + ':patch'), async function(req, res, next){
         try{
             if(preWrite){
                 await preWrite(req, req.body)
@@ -157,7 +160,7 @@ function createApi({router, auth, path, injection, Model, querySchema, required,
         }
     })
 
-    router.delete(path + '/:_id', injectionMiddleware('delete', injection), auth, async function(req, res, next){
+    router.delete(path + '/:_id', injectionMiddleware('delete', injection), auth(permission + ':delete'), async function(req, res, next){
         try{
             await Model.deleteOne({_id: req.params._id})
             res.end()

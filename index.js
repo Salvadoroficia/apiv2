@@ -44,9 +44,10 @@ createApi({
         req.body.author = req.restify.userId
     },
     querySchema,
-    injection: function(method){
+    permission: 'tea:memorandum'
+    /*injection: function(method){
         return {path: 'tea:memorandum:' + method}
-    }
+    }*/
 })
 
 
@@ -79,9 +80,10 @@ createApi({
         doc.userId = req.restify.userId
     },
     querySchema: queryMemorandumSchema,
-    injection: function(method){
+    permission: 'tea:memorandum'
+    /*injection: function(method){
         return {path: 'tea:memorandum:' + method}
-    }
+    }*/
 })
 
 createApi({
@@ -90,9 +92,10 @@ createApi({
     path: '/api/protected/tea',
     Model: TEA,
     querySchema: {surname: {type: RegExp}},
-    injection: function(method){
+    permission: 'tea'
+    /*injection: function(method){
         return {path: 'tea:' + method}
-    }
+    }*/
 })
 
 createApi({
@@ -101,9 +104,10 @@ createApi({
     path: '/api/protected/therapist',
     Model: Therapist,
     querySchema: {},
-    injection: function(method){
+    permission: 'therapist',
+    /*injection: function(method){
         return {path: 'therapist:' + method}
-    },
+    },*/
     async postWrite(method, req){
         const u = new User({
             email: req.body.email, 

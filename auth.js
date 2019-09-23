@@ -60,7 +60,12 @@ const authTable = {
             return false
         },
         'tea:memorandum:post': async function(req){
-            const t = await TEA.findById(req.body.tea_id, {therapists: 1}, {lean: true})
+            let t = null
+            if(Array.isArray(req.body)){
+                t = await TEA.findById(req.body[0].tea_id, {therapists: 1}, {lean: true})
+            }else{
+                t = await TEA.findById(req.body.tea_id, {therapists: 1}, {lean: true})
+            }
             if(t && t.therapists.includes(req.token.userId)){
                 return true
             }
@@ -88,23 +93,25 @@ const authTable = {
     }
 }
 
-async function auth(req, res, next){
-    try{
-        req.restify.authResult = {}
+function auth(permission){
+    return async function(req, res, next){
+        try{
+            req.restify.authResult = {}
 
-        const f = authTable[req.token.role][req.restify.path]
-        if(!f){
-            return next(new Error('not allowed!' + req.token.role + ' ' + req.restify.path))
+            const f = authTable[req.token.role][permission]
+            if(!f){
+                return next(new Error('not allowed!' + req.token.role + ' ' + permission))
+            }
+            const ret = await f(req)
+            if(ret === false){
+                return next(new Error('not allowed!' + req.token.role + ' ' + permission))
+            }else{
+                req.restify.authResult = ret
+                return next()
+            }
+        }catch(err){
+            next(err)
         }
-        const ret = await f(req)
-        if(ret === false){
-            return next(new Error('not allowed!' + req.token.role + ' ' + req.restify.path))
-        }else{
-            req.restify.authResult = ret
-            return next()
-        }
-    }catch(err){
-        next(err)
     }
 }
 
