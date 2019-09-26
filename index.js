@@ -44,7 +44,7 @@ createApi({
         req.body.author = req.restify.userId
     },
     querySchema,
-    permission: 'tea:memorandum'
+    permission: 'aaa' //tea:memorandum'
     /*injection: function(method){
         return {path: 'tea:memorandum:' + method}
     }*/
@@ -189,13 +189,14 @@ app.post('/api/login', async function(req, res){
 m2mApi({
     router,
     path: '/api/protected/m2m/xxx',
+    permission: 'm2m:xxx',
     Model: TH,
     left: 't',
     right: 'h',
     auth,
-    injection: function(method){
+    /*injection: function(method){
         return {path: 'm2m:xxx:' + method}
-    }
+    }*/
 })
 
 app.use(router);
@@ -206,7 +207,9 @@ app.use(function(err, req, res, next){
 })
 // ##
 
-mongoose.set('debug', true) 
+if(process.env.NODE_ENV !== 'production')
+    mongoose.set('debug', true) 
+    
 mongoose.connect(uri, {useNewUrlParser: true})
 const db = mongoose.connection
 db.on('error', console.error.bind(console, 'connection error:'))

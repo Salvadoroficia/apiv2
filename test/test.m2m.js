@@ -46,7 +46,7 @@ after(async ()=>{
     //await mongoose.connection.close()
 })
 
-describe.skip('suite get post delete', ()=>{
+describe('suite get post delete', ()=>{
     it('test get', async ()=>{
         ret = await axios.get('http://localhost:3000/api/protected/m2m/xxx/right/' + t._id + '/?fields=x',       
         {

@@ -21,6 +21,9 @@ before(async ()=>{
                           text: 'texto1'
                         })
     await mem.save()
+
+    tea = new TEA({name: 'diego', sede: 'murcia', therapists: ['th@k.es']})
+    await tea.save()
 })
 
 after(async ()=>{
@@ -76,24 +79,6 @@ describe('suite path user:memorandum, coordinadora murcia', ()=>{
 
         assert.isTrue(ret)
     })
-
-    it('test simple not pass post', async ()=>{
-        
-        const f = authTable['coordinadora']['tea:memorandum:post']
-        const req = {
-            body: {
-                tea_id: tea._id
-            },
-            token: {
-                userId: 'th@k.es',
-                sede: 'cartagena'
-            }
-        }
-        const ret = await f(req)
-
-        assert.isFalse(ret)
-    })
-
 })
 
 describe('suite path user:memorandum, terapeuta', ()=>{

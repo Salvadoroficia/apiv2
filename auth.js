@@ -3,6 +3,12 @@ const { TEA } = require('./models/tea')
 
 const authTable = {
     'jefa': {
+        'aaa:getOne': async ()=>true,
+        'aaa:get': async ()=>({}),
+        'aaa:post': async ()=>true,
+        'aaa:patch': async ()=>true,
+        'aaa:delete': async ()=>true,
+        //
         'therapist:post': async ()=>true,
 
         'tea:get': async ()=>({}),
@@ -10,19 +16,19 @@ const authTable = {
         'm2m:xxx:delete':async ()=>true,
         'm2m:xxx:post': async ()=>true,
         'tea:memorandum:patch': async function(req){
-            return true
+            return false
         },
         'tea:memorandum:get': async function(req){
             return {}
         },
         'tea:memorandum:getOne': async function(req){
-            return {}
+            return true
         },
         'tea:memorandum:post': async function(req){
-            return true
+            return false
         },
         'tea:memorandum:delete': async function(req){
-            return true
+            return false
         },
         'user:post': async function(req){
             return true
@@ -37,6 +43,13 @@ const authTable = {
     'terapeuta': {
         'tea:get': async function(req){
             return {therapists: req.token.userId}
+        },
+        'tea:getOne': async function(req){
+            const t = await TEA.findById(req.params._id, {therapists: 1}, {lean: true})
+            if(t && t.therapists.includes(req.token.userId)){
+                return true
+            }
+            return false
         },
         'tea:memorandum:delete': async function(req){
             const m = await Memorandum.findById(req.params._id, {userId: 1}, {lean: true})
@@ -72,25 +85,44 @@ const authTable = {
             return false
         }
     },
-    'coordinadora': {
+    'coordinadora':{
+        'tea:get': async function(req){
+            return {sede: req.token.sede}
+        },
+        'tea:memorandum:delete': async function(req){
+            const m = await Memorandum.findById(req.params._id, {userId: 1}, {lean: true})
+            if(m && m.userId === req.token.userId){
+                return true
+            }
+            return false
+        },
         'tea:memorandum:patch': async function(req){
-            const m = await Memorandum.findById(req.params._id, {author: 1}, {lean: true})
-            if(m && m.author === req.token.userId){
+            const m = await Memorandum.findById(req.params._id, {userId: 1}, {lean: true})
+            if(m && m.userId === req.token.userId){
                 return true
             }
             return false
         },
         'tea:memorandum:get': async function(req){
-            return {sede: req.token.sede}
+            const t = await TEA.findById(req.query.tea_id, {sede: 1}, {lean: true})
+            if(t && t.sede === req.token.sede){
+                return {}
+            }
+            return false
         },
         'tea:memorandum:post': async function(req){
-            const t = await TEA.findById(req.body.tea_id, {sede: 1}, {lean: true})
-            if(t && t.sede === req.token.sede){
+            let t = null
+            if(Array.isArray(req.body)){
+                t = await TEA.findById(req.body[0].tea_id, {therapists: 1}, {lean: true})
+            }else{
+                t = await TEA.findById(req.body.tea_id, {therapists: 1}, {lean: true})
+            }
+            if(t && t.therapists.includes(req.token.userId)){
                 return true
             }
             return false
         }
-    }
+    } 
 }
 
 function auth(permission){
