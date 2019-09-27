@@ -1,0 +1,40 @@
+const express = require('express')
+const { createApi } = require('../restify')
+const { Memorandum } = require('../models/memorandum')
+const { auth } = require('../auth')
+
+const router = express.Router()
+
+const queryMemorandumSchema = {
+    tea_id: {
+        type: String
+    },
+    dateInit: {
+        type: Date,
+        paths: ['date'],
+        operator: '$gte'
+    },
+    dateEnd: {
+        type: Date,
+        paths: ['date'],
+        operator: '$lte'
+    },
+    //limit: {max: 20}
+}
+
+createApi({
+    router,
+    auth,
+    path: '/api/protected/memorandum',
+    Model: Memorandum,
+    required: ['tea_id'],
+    readOnly: ['tea_id'],
+    preWrite: (req, doc) => {
+        doc.author = req.restify.name
+        doc.userId = req.restify.userId
+    },
+    querySchema: queryMemorandumSchema,
+    permission: 'tea:memorandum'
+})
+
+module.exports = router

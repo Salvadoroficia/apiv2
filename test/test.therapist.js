@@ -36,22 +36,22 @@ describe('test suite for therapist', ()=>{
         ret = await axios.post('http://localhost:3000/api/protected/therapist', 
             {
                 name: 'miguel',
-                email: 'miguel2@alarcos.es',
+                email: 'th@k.es',
                 sede: 'murcia',
-                isCoordinator: true
+                isCoordinator: false
             },
             {
                 headers: createHeader(),
             }
         )
-        const u = await User.findOne({email: 'miguel2@alarcos.es'})
+        const u = await User.findOne({email: 'th@k.es'})
         assert.equal(u.status, 'pendingVerification')
     })
 
     it('test not pass post login', async ()=>{
         ret = await axios.post('http://localhost:3000/api/login', 
             {
-                email: 'miguel2@alarcos.es',
+                email: 'th@k.es',
                 password: 'uf'
             }
         )        
@@ -59,7 +59,7 @@ describe('test suite for therapist', ()=>{
     })
 
     it('test pass post login', async ()=>{
-        const u = await User.findOne({email: 'miguel2@alarcos.es'})
+        const u = await User.findOne({email: 'th@k.es'})
 
         const salt = await bcrypt.genSalt(10)
         const hash = await bcrypt.hash('ssssecret', salt)
@@ -69,15 +69,15 @@ describe('test suite for therapist', ()=>{
 
         ret = await axios.post('http://localhost:3000/api/login', 
             {
-                email: 'miguel2@alarcos.es',
+                email: 'th@k.es',
                 password: 'ssssecret'
             }
         )
         const decoded = jwt.verify(ret.data.jwt, 'secret')
         delete decoded.iat
         assert.deepEqual(decoded, {            
-            userId: 'miguel2@alarcos.es',
-            role: 'coordinadora',
+            userId: 'th@k.es',
+            role: 'terapeuta',
             name: 'miguel',
             sede: 'murcia'
         })
