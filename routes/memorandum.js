@@ -9,6 +9,9 @@ const queryMemorandumSchema = {
     tea_id: {
         type: String
     },
+    therapistId:{
+        type: String
+    },
     dateInit: {
         type: Date,
         paths: ['date'],
@@ -32,6 +35,7 @@ createApi({
     preWrite: (req, doc) => {
         doc.author = req.restify.name
         doc.userId = req.restify.userId
+        doc.therapistId = req.restify.therapistId
     },
     querySchema: queryMemorandumSchema,
     permission: 'tea:memorandum'

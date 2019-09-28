@@ -73,11 +73,13 @@ describe('test suite for therapist', ()=>{
                 password: 'ssssecret'
             }
         )
+        const therapistId = ret.data.therapistId
         const decoded = jwt.verify(ret.data.jwt, 'secret')
         delete decoded.iat
         assert.deepEqual(decoded, {            
             userId: 'th@k.es',
             role: 'terapeuta',
+            therapistId,
             name: 'miguel',
             sede: 'murcia'
         })

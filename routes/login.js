@@ -21,10 +21,13 @@ router.post('/', async function(req, res){
         let token = {
             userId: email,
         }
+        let therapistId = null
         if(user.discriminator === 'terapeuta'){
             const t = await Therapist.findOne({email}, 'name sede isCoordinator', {lean: true})
             token.sede = t.sede
             token.name = t.name
+            token.therapistId = t._id
+            therapistId = t._id
             if(t.isCoordinator){
                 token.role = 'coordinadora'
             }else{
@@ -36,7 +39,7 @@ router.post('/', async function(req, res){
             token.role = base.role
         }
         token = await jwtToken.sign(token, process.env.SECRET)
-        return res.json({jwt: token, role: user.role, name: user.name, email})
+        return res.json({jwt: token, role: user.role, name: user.name, email, therapistId})
     }else{
         return res.json({error: 'password not valid'})
     }
