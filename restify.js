@@ -70,18 +70,38 @@ function injectionMiddleware(method, f){
     }
 }
 
+function filterPrivate(role, private, select){
+    for(let key of Object.keys(private || {})){
+        if(!private[key].includes(role))
+            delete select[key]
+    }
+    select['_id'] = 1
+}
+
 function createApi({router, auth, path, injection, permission, Model, querySchema, required, readOnly, preWrite, private, postWrite}){
     router.get(path, injectionMiddleware('get', injection), auth(permission + ':get'), query(querySchema), securize(required), async function(req, res, next){
         try{
             const {query, select, cursor} = req.querymen
+            filterPrivate(req.restify.role, private, select)
+            /*
             for(let key of private || []){
                 delete select[key]
             }
             select['_id'] = 1
+            */
             const ret = await Model.find(query, select, cursor).lean()
             res.json(ret)
         }catch(err){
-            console.log(err)
+            next(err)
+        }
+    })
+
+    router.get(path + '/count', injectionMiddleware('get', injection), auth(permission + ':get'), query(querySchema), async function(req, res, next){
+        try{
+            const {query } = req.querymen
+            const count = await Model.countDocuments(query)
+            res.json({count})
+        }catch(err){
             next(err)
         }
     })
@@ -89,10 +109,13 @@ function createApi({router, auth, path, injection, permission, Model, querySchem
     router.get(path + '/:_id', injectionMiddleware('getOne', injection), auth(permission + ':getOne'), query(), populate, async function(req, res, next){
         try{
             const {select} = req.querymen
+            filterPrivate(req.restify.role, private, select)
+            /*
             for(let key of private || []){
                 delete select[key]
             }
             select['_id'] = 1
+            */
             let ret = await Model.findById(req.params._id, select) //, {lean: true}
             const populate = req.restify.populate            
             if(populate){
