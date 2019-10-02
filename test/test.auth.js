@@ -1,4 +1,4 @@
-const { assert } = require('chai')
+/*const { assert } = require('chai')
 const { Memorandum } = require('../models/memorandum')
 const { TEA } = require('../models/tea')
 const { authTable } = require('../auth')
@@ -10,8 +10,6 @@ let mem = null
 let tea = null
 
 before(async ()=>{
-    //await mongoose.connect(uri, {useNewUrlParser: true})
-    //await mongoose.connection.db.dropDatabase('test')
 
     tea = new TEA({name: 'miguel', sede: 'murcia', therapists: ['th@k.es']})
     await tea.save()
@@ -176,3 +174,4 @@ describe('suite path user:memorandum, terapeuta', ()=>{
         assert.isFalse(ret)
     })
 })
+*/

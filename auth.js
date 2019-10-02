@@ -41,33 +41,36 @@ const authTable = {
         }
     },
     'terapeuta': {
+        'tea:patch': async function(req){
+            return true
+        },
         'tea:get': async function(req){
-            return {therapists: req.token.userId}
+            return {therapists: req.token.therapistId}
         },
         'tea:getOne': async function(req){
             const t = await TEA.findById(req.params._id, {therapists: 1}, {lean: true})
-            if(t && t.therapists.includes(req.token.userId)){
+            if(t && t.therapists.map(x=>x+'').includes(req.token.therapistId)){
                 return true
             }
             return false
         },
         'tea:memorandum:delete': async function(req){
-            const m = await Memorandum.findById(req.params._id, {userId: 1}, {lean: true})
-            if(m && m.userId === req.token.userId){
+            const m = await Memorandum.findById(req.params._id, {therapistId: 1}, {lean: true})
+            if(m && m.therapistId + '' === req.token.therapistId){
                 return true
             }
             return false
         },
         'tea:memorandum:patch': async function(req){
-            const m = await Memorandum.findById(req.params._id, {userId: 1}, {lean: true})
-            if(m && m.userId === req.token.userId){
+            const m = await Memorandum.findById(req.params._id, {therapistId: 1}, {lean: true})
+            if(m && m.therapistId + '' === req.token.therapistId){
                 return true
             }
             return false
         },
         'tea:memorandum:get': async function(req){
             const t = await TEA.findById(req.query.tea_id, {therapists: 1}, {lean: true})
-            if(t && t.therapists.includes(req.token.userId)){
+            if(t && t.therapists.map(x=>x+'').includes(req.token.therapistId)){
                 return {}
             }
             return false
@@ -79,7 +82,7 @@ const authTable = {
             }else{
                 t = await TEA.findById(req.body.tea_id, {therapists: 1}, {lean: true})
             }
-            if(t && t.therapists.includes(req.token.userId)){
+            if(t && t.therapists.map(x=>x+'').includes(req.token.therapistId)){
                 return true
             }
             return false
