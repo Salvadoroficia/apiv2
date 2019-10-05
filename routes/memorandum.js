@@ -34,7 +34,7 @@ createApi({
     readOnly: ['tea_id'],
     preWrite: (req, doc) => {
         doc.author = req.restify.name
-        doc.userId = req.restify.userId
+        //doc.userId = req.restify.userId
         doc.therapistId = req.restify.therapistId
     },
     querySchema: queryMemorandumSchema,

@@ -75,6 +75,10 @@ function filterPrivate(role, private, select){
         if(!private[key].includes(role))
             delete select[key]
     }
+    if(role !== 'admin'){
+        delete select['createdBy']
+        delete select['updatedBy']
+    }
     select['_id'] = 1
 }
 
