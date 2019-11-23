@@ -10,7 +10,22 @@ createApi({
     auth,
     path: '/api/protected/tea',
     Model: TEA,
-    querySchema: {surname: {type: RegExp}},
+    querySchema: {
+        surname: {type: RegExp},
+        father: {type: String},
+        mother: {type: String},
+        maxAge: {
+            type: Date,
+            paths: ['dateOfBirth'],
+            operator: '$gte'
+        },
+        minAge: {
+            type: Date,
+            paths: ['dateOfBirth'],
+            operator: '$lte'
+        },
+        //limit: false
+    },
     permission: 'tea'
 })
 

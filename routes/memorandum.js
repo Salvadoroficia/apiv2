@@ -7,7 +7,8 @@ const router = express.Router()
 
 const queryMemorandumSchema = {
     tea_id: {
-        type: String
+        type: String,
+        paths: ['tea._id']
     },
     therapistId:{
         type: String
@@ -30,11 +31,11 @@ createApi({
     auth,
     path: '/api/protected/memorandum',
     Model: Memorandum,
-    required: ['tea_id'],
+    required: [], //['tea_id'],
     readOnly: ['tea_id'],
     preWrite: (req, doc) => {
         doc.author = req.restify.name
-        //doc.userId = req.restify.userId
+        //doc.tea = doc.tea_id.name + ' ' + doc.tea_id.surname
         doc.therapistId = req.restify.therapistId
     },
     querySchema: queryMemorandumSchema,

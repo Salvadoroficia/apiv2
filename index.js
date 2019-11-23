@@ -8,6 +8,7 @@ const loginRoute = require('./routes/login')
 const therapistRoute = require('./routes/therapist')
 const memorandumRoute = require('./routes/memorandum')
 const teaRoute = require('./routes/tea')
+const parentRoute = require('./routes/parent')
 
 const uri = process.env.DB_URI || 'mongodb://localhost:27017/test'
 
@@ -27,6 +28,7 @@ app.use(aRoute)
 app.use(memorandumRoute)
 app.use(teaRoute)
 app.use(therapistRoute)
+app.use(parentRoute)
 
 /*
 createApi({

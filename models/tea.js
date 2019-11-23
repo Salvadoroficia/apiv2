@@ -1,4 +1,5 @@
 const mongoose = require('mongoose')
+const { Parent } = require('./parent')
 const { Therapist } = require('./staff')
 
 const TEASchema = new mongoose.Schema({
@@ -7,7 +8,8 @@ const TEASchema = new mongoose.Schema({
     nameSearch: String,
     school: String,
     dateOfBirth: Date,
-    //therapists: [String],
+    father: {type: mongoose.ObjectId, ref: Parent },
+    mother: {type: mongoose.ObjectId, ref: Parent },
     therapists: [{type: mongoose.ObjectId, ref: Therapist }],
     sede: String,
     createdBy: String,

@@ -2,13 +2,21 @@ const mongoose = require('mongoose')
 const { TEA } = require('./tea')
 const { Therapist } = require('./staff')
 
+const TEASubSchema = new mongoose.Schema({
+    _id: { type: mongoose.ObjectId, ref: TEA },
+    name: String,
+    surname: String
+})
+
 const MemorandumSchema = new mongoose.Schema({
     text: String,
     tea_id: { type: mongoose.ObjectId, ref: TEA },
     therapistId: {type: mongoose.ObjectId, ref: Therapist },
     date: Date,
     author: String,
-    //userId: String,
+    absent: Boolean,
+    absentReason: String,
+    tea: TEASubSchema,
     createdBy: String,
     createdAt: Date,
     updatedBy: String,

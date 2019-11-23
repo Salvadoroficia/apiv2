@@ -41,7 +41,22 @@ const authTable = {
         }
     },
     'terapeuta': {
+        'parent:get': async function(req){
+            return {}
+        },
+        'parent:getOne': async function(req){
+            return {}
+        },
+        'parent:patch': async function(req){
+            return true
+        },
+        'parent:post': async function(req){
+            return true
+        },
         'tea:patch': async function(req){
+            return true
+        },
+        'tea:post': async function(req){
             return true
         },
         'tea:get': async function(req){
@@ -69,18 +84,19 @@ const authTable = {
             return false
         },
         'tea:memorandum:get': async function(req){
-            const t = await TEA.findById(req.query.tea_id, {therapists: 1}, {lean: true})
-            if(t && t.therapists.map(x=>x+'').includes(req.token.therapistId)){
-                return {}
-            }
-            return false
+            return {therapistId: req.token.therapistId}
+            //const t = await TEA.findById(req.query.tea_id, {therapists: 1}, {lean: true})
+            //if(t && t.therapists.map(x=>x+'').includes(req.token.therapistId)){
+            //    return {}
+            //}
+            //return false
         },
         'tea:memorandum:post': async function(req){
             let t = null
             if(Array.isArray(req.body)){
-                t = await TEA.findById(req.body[0].tea_id, {therapists: 1}, {lean: true})
+                t = await TEA.findById(req.body[0].tea._id, {therapists: 1}, {lean: true})
             }else{
-                t = await TEA.findById(req.body.tea_id, {therapists: 1}, {lean: true})
+                t = await TEA.findById(req.body.tea._id, {therapists: 1}, {lean: true})
             }
             if(t && t.therapists.map(x=>x+'').includes(req.token.therapistId)){
                 return true
