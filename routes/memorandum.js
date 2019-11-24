@@ -1,5 +1,5 @@
 const express = require('express')
-const { createApi } = require('../restify')
+const { createApi, createAggregate } = require('../restify')
 const { Memorandum } = require('../models/memorandum')
 const { auth } = require('../auth')
 
@@ -40,6 +40,39 @@ createApi({
     },
     querySchema: queryMemorandumSchema,
     permission: 'tea:memorandum'
+})
+
+const queryAbsent = {
+    dateInit: {
+        type: Date,
+        paths: ['date'],
+        operator: '$gte'
+    },
+    dateEnd: {
+        type: Date,
+        paths: ['date'],
+        operator: '$lte'
+    }
+}
+
+createAggregate({
+    router,
+    Model: Memorandum,
+    auth,
+    path: '/api/protected/memorandum',
+    name: 'absent',
+    permission: 'memorandum:absent',
+    querySchema: queryAbsent,
+    pipeline(query){
+        return [
+            { $match: { ...query, absent: true } },
+            { $sort: { date: -1}}, 
+            { $group: { _id: "$author",
+                        absents: { $push:  { tea: "$tea", date: '$date', reason: "$absentReason" } }
+                      }
+            }
+        ]
+    }
 })
 
 module.exports = router

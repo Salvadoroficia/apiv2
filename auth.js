@@ -41,6 +41,9 @@ const authTable = {
         }
     },
     'terapeuta': {
+        'memorandum:absent': async function(req){
+            return true
+        },
         'parent:get': async function(req){
             return {}
         },

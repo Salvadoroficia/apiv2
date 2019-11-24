@@ -50,7 +50,7 @@ function populate(req, res, next){
 }
 
 function injectionMiddleware(method, f){
-    let payload = { method} //, userId: 'miguel' }
+    let payload = { method } 
     
     if(typeof f === 'function'){
         payload = {...payload, ...f(method)}
@@ -80,6 +80,24 @@ function filterPrivate(role, private, select){
         delete select['updatedBy']
     }
     select['_id'] = 1
+}
+
+function createAggregate({router, Model, auth, path, injection, permission, querySchema, name, pipeline}){
+    router.get(path + '/aggregate/' + name, 
+               injectionMiddleware('aggregate', injection),
+               auth(permission),
+               query(querySchema),
+               async function(req, res, next){
+                    try{
+                        const {query} = req.querymen
+                        const pip = pipeline(query)
+                        const ret = await Model.aggregate(pip)
+                        res.json(ret)
+                    }catch(err){
+                        next(err)
+                    }
+            }
+    )
 }
 
 function createApi({router, auth, path, injection, permission, Model, querySchema, required, readOnly, preWrite, private, postWrite}){
@@ -244,4 +262,4 @@ function m2mApi({router, path, permission, left, right, Model, auth, injection})
     })
 }
 
-module.exports = { createApi, populate, m2mApi }
+module.exports = { createApi, populate, createAggregate }
