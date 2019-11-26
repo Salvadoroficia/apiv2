@@ -38,8 +38,9 @@ router.post('/', async function(req, res){
             token.name = base.name
             token.role = base.role
         }
+        const role = token.role
         token = await jwtToken.sign(token, process.env.SECRET)
-        return res.json({jwt: token, role: user.role, name: user.name, email, therapistId})
+        return res.json({jwt: token, role, name: user.name, email, therapistId})
     }else{
         return res.json({error: 'password not valid'})
     }

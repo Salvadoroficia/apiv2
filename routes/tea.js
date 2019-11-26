@@ -2,6 +2,7 @@ const express = require('express')
 const { createApi } = require('../restify')
 const { TEA } = require('../models/tea')
 const { auth } = require('../auth')
+const latinize = require('latinize')
 
 const router = express.Router()
 
@@ -11,7 +12,7 @@ createApi({
     path: '/api/protected/tea',
     Model: TEA,
     querySchema: {
-        surname: {type: RegExp},
+        surname: {type: RegExp, paths: ['nameSearch']},
         father: {type: String},
         mother: {type: String},
         maxAge: {
@@ -23,8 +24,10 @@ createApi({
             type: Date,
             paths: ['dateOfBirth'],
             operator: '$lte'
-        },
-        //limit: false
+        }
+    },
+    preWrite: (req, doc) => {
+        doc.nameSearch = latinize(doc.name + ' ' + doc.surname)
     },
     permission: 'tea'
 })
