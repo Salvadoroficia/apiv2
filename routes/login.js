@@ -3,13 +3,14 @@ const { Staff, Therapist} = require('../models/staff')
 const { User } = require('../models/user')
 const bcrypt = require('bcryptjs')
 const jwtToken = require('jsonwebtoken')
+const { updateUser } = require('../user')
 
 const router = express.Router()
 
 router.post('/', async function(req, res){
     const email = req.body.email
     const password = req.body.password
-    const user = await User.findOne({email}, 'password discriminator status', {lean: true})
+    const user = await User.findOne({email}, 'password sede name role therapistId status', {lean: true})
     if(!user){
         return res.json({error: 'user not found'})
     }
@@ -20,9 +21,14 @@ router.post('/', async function(req, res){
     if(valid){
         let token = {
             userId: email,
+            sede: user.sede,
+            name: user.name,
+            role: user.role,
+            timestamp: + new Date(),
+            therapistId: user.therapistId
         }
-        let therapistId = null
-        if(user.discriminator === 'terapeuta'){
+        //let therapistId = user.therapistId
+        /*if(user.discriminator === 'terapeuta'){
             const t = await Therapist.findOne({email}, 'name sede isCoordinator', {lean: true})
             token.sede = t.sede
             token.name = t.name
@@ -37,10 +43,13 @@ router.post('/', async function(req, res){
             const base = await Staff.findOne({email}, 'name role', {lean: true})
             token.name = base.name
             token.role = base.role
-        }
-        const role = token.role
+        }*/
+        updateUser(email, {timestamp: token.timestamp})
+        //user.timestamp = token.timestamp
+        //await user.save()
         token = await jwtToken.sign(token, process.env.SECRET)
-        return res.json({jwt: token, role, name: user.name, email, therapistId})
+        //user.save()
+        return res.json({jwt: token, role: user.role, name: user.name, email, therapistId: user.therapistId})
     }else{
         return res.json({error: 'password not valid'})
     }

@@ -9,6 +9,7 @@ const therapistRoute = require('./routes/therapist')
 const memorandumRoute = require('./routes/memorandum')
 const teaRoute = require('./routes/tea')
 const parentRoute = require('./routes/parent')
+const { getUserAccess } = require('./user')
 
 const uri = process.env.DB_URI || 'mongodb://localhost:27017/test'
 
@@ -17,6 +18,18 @@ app.use(cors())
 app.use(bodyParser.json())
 app.use(bodyParser.urlencoded({ extended: true }))
 app.use('/api/protected', jwt({secret: process.env.SECRET, requestProperty: 'token'}))
+
+app.use('/api/protected', async function(req, res, next){
+    const email = req.token.userId
+    const {timestamp, status} = await getUserAccess(email)
+
+    if(status === 'active' && timestamp === req.token.timestamp){
+        next()
+    }else{
+        res.status(400).json({error: 'token invalid or inactive user'})
+        //next(new Error('error timestamp'))
+    }
+})
 
 const router = express.Router();
 

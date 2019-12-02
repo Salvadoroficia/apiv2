@@ -100,17 +100,16 @@ function createAggregate({router, Model, auth, path, injection, permission, quer
     )
 }
 
-function createApi({router, auth, path, injection, permission, Model, querySchema, required, readOnly, preWrite, private, postWrite}){
+function createApi({router, auth, path, injection, permission, Model, limit, querySchema, required, readOnly, preWrite, private, postWrite}){
     router.get(path, injectionMiddleware('get', injection), auth(permission + ':get'), query(querySchema), securize(required), async function(req, res, next){
         try{
             const {query, select, cursor} = req.querymen
-            filterPrivate(req.restify.role, private, select)
-            /*
-            for(let key of private || []){
-                delete select[key]
+            //if(limit === false) delete cursor.limit
+            if(req.query.limit === undefined){
+                if(limit === false) delete cursor.limit
             }
-            select['_id'] = 1
-            */
+            filterPrivate(req.restify.role, private, select)
+            
             const ret = await Model.find(query, select, cursor).lean()
             res.json(ret)
         }catch(err){
