@@ -1,7 +1,7 @@
 const express = require('express')
 const { createApi } = require('../restify')
 const { TEA } = require('../models/tea')
-const { auth } = require('../auth')
+const { auth } = require('../auth2.js')
 const latinize = require('latinize')
 
 const router = express.Router()
