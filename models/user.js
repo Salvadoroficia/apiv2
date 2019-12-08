@@ -1,5 +1,5 @@
 const mongoose = require('mongoose')
-const { Therapist } = require('./staff')
+//const { Therapist } = require('./staff')
 
 
 const UserSchema = new mongoose.Schema({
@@ -10,7 +10,7 @@ const UserSchema = new mongoose.Schema({
     timestamp: Number,
     name: String,
     sede: String,
-    therapistId: {type: mongoose.ObjectId, ref: Therapist },
+    therapistId: {type: mongoose.ObjectId}, //, ref: Therapist },
     discriminator: String,
     createdBy: String,
     createdAt: Date,

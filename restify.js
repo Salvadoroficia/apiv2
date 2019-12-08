@@ -150,12 +150,12 @@ function createApi({router, auth, path, injection, permission, Model, limit, que
 
     router.post(path, injectionMiddleware('post', injection), auth(permission + ':post'), async function(req, res, next){
         try{
-            if(Array.isArray(req.body)){
+            /*if(Array.isArray(req.body)){
                 for(let v of req.body){
                     if(preWrite){
                         await preWrite(req, v)
                     }
-                    v.createdBy = req.restify.userId
+                    v.createdBy = req.restify._id
                     v.createdAt = new Date()        
                 }
                 const ret = await Model.insertMany(req.body)
@@ -163,21 +163,18 @@ function createApi({router, auth, path, injection, permission, Model, limit, que
                     await postWrite('post', req)
                 }
                 res.json(ret.map(x => x._id))
-            }else{
+            }else{*/
                 if(preWrite){
                     await preWrite(req, req.body)
                 }
-                req.body.createdBy = req.restify.userId
+                req.body.createdBy = req.restify._id
                 req.body.createdAt = new Date()
                 const m = new Model(req.body)
                 await m.save()
                 if(postWrite){
-                    await postWrite('post', req)
+                    await postWrite('post', req, m._id)
                 }
                 res.json({_id: m._id})
-            }
-            //if(postWrite){
-            //    await postWrite('post', req)
             //}
         }catch(err){
             next(err)
@@ -189,7 +186,7 @@ function createApi({router, auth, path, injection, permission, Model, limit, que
             if(preWrite){
                 await preWrite(req, req.body)
             }
-            req.body.updatedBy = req.restify.userId
+            req.body.updatedBy = req.restify._id
             req.body.updatedAt = new Date()
             for(let key of readOnly || []){
                 delete req.body[key]

@@ -1,5 +1,5 @@
 var express = require('express')
-const { Staff, Therapist} = require('../models/staff')
+//const { Staff, Therapist} = require('../models/staff')
 const { User } = require('../models/user')
 const bcrypt = require('bcryptjs')
 const jwtToken = require('jsonwebtoken')
@@ -7,7 +7,7 @@ const { updateUser } = require('../user')
 
 const router = express.Router()
 
-router.post('/', async function(req, res){
+router.post('/', async function(req, res){//poner try catch
     const email = req.body.email
     const password = req.body.password
     const user = await User.findOne({email}, 'password sede name role therapistId status', {lean: true})
@@ -20,7 +20,8 @@ router.post('/', async function(req, res){
     const valid = await bcrypt.compare(password, user.password)
     if(valid){
         let token = {
-            userId: email,
+            _id: user._id,
+            email: email,
             sede: user.sede,
             name: user.name,
             role: user.role,
@@ -49,7 +50,7 @@ router.post('/', async function(req, res){
         //await user.save()
         token = await jwtToken.sign(token, process.env.SECRET)
         //user.save()
-        return res.json({jwt: token, role: user.role, name: user.name, email, therapistId: user.therapistId})
+        return res.json({_id: user._id, jwt: token, role: user.role, name: user.name, email, therapistId: user.therapistId})
     }else{
         return res.json({error: 'password not valid'})
     }

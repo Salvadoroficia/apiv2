@@ -36,6 +36,8 @@ createApi({
     preWrite: (req, doc) => {
         doc.author = req.restify.name
         //doc.tea = doc.tea_id.name + ' ' + doc.tea_id.surname
+        //doc.userId = req.restify._id
+        doc.sede = req.restify.sede
         doc.therapistId = req.restify.therapistId
     },
     querySchema: queryMemorandumSchema,

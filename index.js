@@ -20,7 +20,7 @@ app.use(bodyParser.urlencoded({ extended: true }))
 app.use('/api/protected', jwt({secret: process.env.SECRET, requestProperty: 'token'}))
 
 app.use('/api/protected', async function(req, res, next){
-    const email = req.token.userId
+    const email = req.token.email
     const {timestamp, status} = await getUserAccess(email)
 
     if(status === 'active' && timestamp === req.token.timestamp){
