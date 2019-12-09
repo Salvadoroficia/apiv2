@@ -10,6 +10,7 @@ const memorandumRoute = require('./routes/memorandum')
 const teaRoute = require('./routes/tea')
 const parentRoute = require('./routes/parent')
 const { getUserAccess } = require('./user')
+const { errorHandler } = require('querymen')
 
 const uri = process.env.DB_URI || 'mongodb://localhost:27017/test'
 
@@ -20,14 +21,18 @@ app.use(bodyParser.urlencoded({ extended: true }))
 app.use('/api/protected', jwt({secret: process.env.SECRET, requestProperty: 'token'}))
 
 app.use('/api/protected', async function(req, res, next){
-    const email = req.token.email
-    const {timestamp, status} = await getUserAccess(email)
+    try{
+        const email = req.token.email
+        const {timestamp, status} = await getUserAccess(email)
 
-    if(status === 'active' && timestamp === req.token.timestamp){
-        next()
-    }else{
-        res.status(400).json({error: 'token invalid or inactive user'})
-        //next(new Error('error timestamp'))
+        if(status === 'active' && timestamp === req.token.timestamp){
+            next()
+        }else{
+            res.status(400).json({error: 'token invalid or inactive user'})
+            //next(new Error('error timestamp'))
+        }
+    }catch(err){
+        res.status(400).json({error: 'Error while checking token'})
     }
 })
 
@@ -44,28 +49,6 @@ app.use(therapistRoute)
 app.use(parentRoute)
 
 /*
-createApi({
-    router,
-    auth,
-    path: '/api/protected/user',
-    Model: User,
-    querySchema: {},
-    injection: function(method){
-        return {path: 'user:' + method}
-    },
-    private: ['password'],
-    async preWrite(req){
-        const password = req.body.password
-        if(password){
-            const salt = await bcrypt.genSalt(10)
-            const hash = await bcrypt.hash(password, salt)
-            req.body.password = hash
-        }
-    }
-})
-*/
-
-/*
 app.post('/api/change-password/:_id', async function(req, res){
     let password = req.body.password
     const salt = await bcrypt.genSalt(10)
@@ -76,21 +59,19 @@ app.post('/api/change-password/:_id', async function(req, res){
 })*/
 
 app.use('/api/login', loginRoute)
-/*
-m2mApi({
-    router,
-    path: '/api/protected/m2m/xxx',
-    permission: 'm2m:xxx',
-    Model: TH,
-    left: 't',
-    right: 'h',
-    auth,
-    /*injection: function(method){
-        return {path: 'm2m:xxx:' + method}
+app.use(router)
+
+// error handlers
+
+app.use(errorHandler())
+
+app.use(function (err, req, res, next) {
+    if (err.name === 'UnauthorizedError') {
+        res.status(401).json({error: 'invalid token'})
+    }else{
+        next(err)
     }
 })
-*/
-app.use(router);
 
 app.use(function(err, req, res, next){
     console.log('error cazado', err)

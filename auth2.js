@@ -29,7 +29,8 @@ function auth(permission){
             req.restify.authResult = result
             
             if(result === false){
-                return next(new Error('not allowed!' + req.token.role + ' ' + permission))
+                return res.status(401).json({error: 'not allowed!' + req.token.role + ' ' + permission})
+                //return next(new Error('not allowed!' + req.token.role + ' ' + permission))
             }
             return next()
         }catch(err){

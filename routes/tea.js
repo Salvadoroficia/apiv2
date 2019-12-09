@@ -12,6 +12,7 @@ createApi({
     path: '/api/protected/tea',
     Model: TEA,
     limit: false,
+    population: ['father', 'mother'],
     querySchema: {
         surname: {type: RegExp, paths: ['nameSearch']},
         father: {type: String},

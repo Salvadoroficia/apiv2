@@ -13,6 +13,32 @@ function securize(required){
     }
 }
 
+function populatev2(population){
+    return function(req, res, next){
+        if(!population){
+            return next()
+        }
+        const ret = []
+        for(let pop of population){
+            let aux = []
+            for(let s of Object.keys(req.querymen.select)){
+                if(s.startsWith(pop + '.')){
+                    aux.push(s.split('.').slice(1).join('.'))
+                    delete req.querymen.select[s]
+                }
+            }
+            if(aux.length > 0){
+                ret.push({path: pop, select: aux.join(' ')})
+            }
+        }
+        if(ret.length > 0){
+            req.restify.populate = ret
+        }
+        next()
+    }
+}
+
+/*
 function populate(req, res, next){
     let path = null
     let field = null
@@ -48,6 +74,7 @@ function populate(req, res, next){
     }
     next()
 }
+*/
 
 function injectionMiddleware(method, f){
     let payload = { method } 
@@ -100,7 +127,7 @@ function createAggregate({router, Model, auth, path, injection, permission, quer
     )
 }
 
-function createApi({router, auth, path, injection, permission, Model, limit, querySchema, required, readOnly, preWrite, private, postWrite}){
+function createApi({router, auth, path, injection, permission, Model, limit, querySchema, required, readOnly, preWrite, private, postWrite, population}){
     router.get(path, injectionMiddleware('get', injection), auth(permission + ':get'), query(querySchema), securize(required), async function(req, res, next){
         try{
             const {query, select, cursor} = req.querymen
@@ -127,7 +154,7 @@ function createApi({router, auth, path, injection, permission, Model, limit, que
         }
     })
 
-    router.get(path + '/:_id', injectionMiddleware('getOne', injection), auth(permission + ':getOne'), query(), populate, async function(req, res, next){
+    router.get(path + '/:_id', injectionMiddleware('getOne', injection), auth(permission + ':getOne'), query(), populatev2(population), async function(req, res, next){
         try{
             const {select} = req.querymen
             filterPrivate(req.restify.role, private, select)
@@ -258,4 +285,4 @@ function m2mApi({router, path, permission, left, right, Model, auth, injection})
     })
 }
 
-module.exports = { createApi, populate, createAggregate }
+module.exports = { createApi, createAggregate }
