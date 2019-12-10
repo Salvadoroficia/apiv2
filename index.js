@@ -9,6 +9,7 @@ const therapistRoute = require('./routes/therapist')
 const memorandumRoute = require('./routes/memorandum')
 const teaRoute = require('./routes/tea')
 const parentRoute = require('./routes/parent')
+const employeeRoute = require('./routes/employee')
 const { getUserAccess } = require('./user')
 const { errorHandler } = require('querymen')
 
@@ -47,6 +48,7 @@ app.use(memorandumRoute)
 app.use(teaRoute)
 app.use(therapistRoute)
 app.use(parentRoute)
+app.use(employeeRoute)
 
 /*
 app.post('/api/change-password/:_id', async function(req, res){

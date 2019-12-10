@@ -2,7 +2,7 @@ const express = require('express')
 const { createApi } = require('../restify')
 const { Employee } = require('../models/staff')
 const { User } = require('../models/user')
-const { auth } = require('../auth')
+const { auth } = require('../auth2.js')
 
 const router = express.Router()
 
@@ -11,7 +11,9 @@ createApi({
     auth,
     path: '/api/protected/employee',
     Model: Employee,
-    querySchema: {},
+    querySchema: {
+        role: {type: String}
+    },
     permission: 'employee',
     async postWrite(method, req, _id){
         if(method === 'post'){
