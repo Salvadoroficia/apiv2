@@ -16,14 +16,22 @@ createApi({
     },
     permission: 'employee',
     async postWrite(method, req, _id){
+        let {sede, role, email} = req.body
+        if(role === 'terapeuta-coordinadora'){
+            role = role + '/' + sede
+        }
         if(method === 'post'){
             const u = new User({
-                email: req.body.email,
+                email,
                 employeeId: _id,
-                sede: req.body.sede,
-                status: 'active'
+                sede,
+                role,
+                status: 'inactive',
+                password: null
             })
             await u.save()
+        }else{
+            await User.updateOne({email}, {role, sede})
         }
     }
 })

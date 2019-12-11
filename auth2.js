@@ -1,7 +1,14 @@
 const roles = require('./auth2/index.js')
 const permissions = require('./auth2/permissions')
 
+const isObject = function(a) {
+    return (!!a) && (a.constructor === Object);
+}
+
 async function test(req, role, permission){
+    if(isObject(permission)){
+        permission = permission[req.params.field]
+    }
     for(let key of Object.keys(roles)){
         let r = new RegExp(key)
         let result = r.exec(role)
@@ -26,7 +33,7 @@ function auth(permission){
     return async function(req, res, next){
         try{
             const result = await test(req, req.token.role, permission)
-            req.restify.authResult = result
+            req.restify.authResult = {...result}
             
             if(result === false){
                 return res.status(401).json({error: 'not allowed!' + req.token.role + ' ' + permission})

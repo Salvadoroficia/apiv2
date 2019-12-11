@@ -10,6 +10,7 @@ const memorandumRoute = require('./routes/memorandum')
 const teaRoute = require('./routes/tea')
 const parentRoute = require('./routes/parent')
 const employeeRoute = require('./routes/employee')
+const userRoute = require('./routes/user')
 const { getUserAccess } = require('./user')
 const { errorHandler } = require('querymen')
 
@@ -26,7 +27,7 @@ app.use('/api/protected', async function(req, res, next){
         const email = req.token.email
         const {timestamp, status} = await getUserAccess(email)
 
-        if(status === 'active' && timestamp === req.token.timestamp){
+        if(true/*status === 'active' && timestamp === req.token.timestamp*/){
             next()
         }else{
             res.status(400).json({error: 'token invalid or inactive user'})
@@ -49,6 +50,7 @@ app.use(teaRoute)
 app.use(therapistRoute)
 app.use(parentRoute)
 app.use(employeeRoute)
+app.use(userRoute)
 
 /*
 app.post('/api/change-password/:_id', async function(req, res){

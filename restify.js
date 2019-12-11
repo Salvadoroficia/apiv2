@@ -127,7 +127,7 @@ function createAggregate({router, Model, auth, path, injection, permission, quer
     )
 }
 
-function createApi({router, auth, path, injection, permission, Model, limit, querySchema, required, readOnly, preWrite, private, postWrite, population}){
+function createApi({router, auth, path, injection, permission, permissionPerField, Model, limit, querySchema, required, readOnly, preWrite, private, postWrite, population}){
     router.get(path, injectionMiddleware('get', injection), auth(permission + ':get'), query(querySchema), securize(required), async function(req, res, next){
         try{
             const {query, select, cursor} = req.querymen
@@ -203,6 +203,27 @@ function createApi({router, auth, path, injection, permission, Model, limit, que
                 }
                 res.json({_id: m._id})
             //}
+        }catch(err){
+            next(err)
+        }
+    })
+
+    router.patch(path + '/:_id/:field', injectionMiddleware('patch', injection), auth(permissionPerField), async function(req, res, next){
+        try{
+            const doc = {[req.params.field]: req.body['value']}
+            if(preWrite){
+                await preWrite(req, doc)
+            }
+            req.body.updatedBy = req.restify._id
+            req.body.updatedAt = new Date()
+            for(let key of readOnly || []){
+                delete req.body[key]
+            }
+            await Model.updateOne({_id: req.params._id}, doc)
+            if(postWrite){
+                await postWrite('patch', req)
+            }
+            res.end()            
         }catch(err){
             next(err)
         }

@@ -32,5 +32,8 @@ module.exports = {
             return true
         }
         return false
+    },
+    'user:patch:password:ifCurrentUser': async function(req){
+        return req.params._id === req.token._id
     }
 }
