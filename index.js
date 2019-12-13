@@ -13,6 +13,7 @@ const employeeRoute = require('./routes/employee')
 const userRoute = require('./routes/user')
 const { getUserAccess } = require('./user')
 const { errorHandler } = require('querymen')
+const { log } = require('./models/log')
 
 const uri = process.env.DB_URI || 'mongodb://localhost:27017/test'
 
@@ -27,13 +28,21 @@ app.use('/api/protected', async function(req, res, next){
         const email = req.token.email
         const {timestamp, status} = await getUserAccess(email)
 
-        if(true/*status === 'active' && timestamp === req.token.timestamp*/){
+        if(status === 'active' && timestamp === req.token.timestamp){
             next()
         }else{
+            log({
+                email,
+                msg: 'token invalid or inactive user'
+            })  
             res.status(400).json({error: 'token invalid or inactive user'})
-            //next(new Error('error timestamp'))
         }
     }catch(err){
+        log({
+            email,
+            error: err,
+            msg: 'Error while checking token'
+        })  
         res.status(400).json({error: 'Error while checking token'})
     }
 })
@@ -71,6 +80,10 @@ app.use(errorHandler())
 
 app.use(function (err, req, res, next) {
     if (err.name === 'UnauthorizedError') {
+        log({
+            error: err,
+            msg: 'invalid token'
+        })
         res.status(401).json({error: 'invalid token'})
     }else{
         next(err)
@@ -79,14 +92,18 @@ app.use(function (err, req, res, next) {
 
 app.use(function(err, req, res, next){
     console.log('error cazado', err)
-    res.status(400).json({error: 'Error sin descripcion'})
+    log({
+        error: err,
+        msg: 'error'
+    })
+    res.status(400).json({error: 'Error'})
 })
 // ##
 
 if(process.env.NODE_ENV !== 'production')
     mongoose.set('debug', true) 
     
-mongoose.connect(uri, {useNewUrlParser: true})
+mongoose.connect(uri, {useNewUrlParser: true, useCreateIndex: true})
 const db = mongoose.connection
 db.on('error', console.error.bind(console, 'connection error:'))
 db.once('open', function() {

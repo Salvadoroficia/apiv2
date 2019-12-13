@@ -38,44 +38,6 @@ function populatev2(population){
     }
 }
 
-/*
-function populate(req, res, next){
-    let path = null
-    let field = null
-    let splitted = []
-    const populateKeys = new Set()
-    const select = Object.keys(req.querymen.select).reduce((obj, v)=>{ 
-        splitted = v.match(/(.+)\.(.+)/)
-        if(splitted === null) return obj
-        populateKeys.add(v)
-        //splitted = v.split('.')
-        path = splitted[1]
-        field = splitted[2]
-        if(//path && field && 
-            req.querymen.select[v] === 1){
-            obj[path] = {...obj[path], [field]: 1}
-        }
-        //delete req.querymen.select[v]
-        return obj
-    }, {})
-
-    for(let key of populateKeys){
-        delete req.querymen.select[key]
-    }
-
-    let aux = null
-    const result = Object.keys(select).reduce((arr, v)=>{
-        aux = Object.keys(select[v])
-        arr.push({path: v, select: aux.join(' ')})
-        return arr
-    }, [])
-    if(result.length > 0){
-        req.restify.populate = result
-    }
-    next()
-}
-*/
-
 function injectionMiddleware(method, f){
     let payload = { method } 
     
@@ -107,6 +69,7 @@ function filterPrivate(role, private, select){
         delete select['updatedBy']
     }
     select['_id'] = 1
+    delete select['password']
 }
 
 function createAggregate({router, Model, auth, path, injection, permission, querySchema, name, pipeline}){
@@ -158,12 +121,7 @@ function createApi({router, auth, path, injection, permission, permissionPerFiel
         try{
             const {select} = req.querymen
             filterPrivate(req.restify.role, private, select)
-            /*
-            for(let key of private || []){
-                delete select[key]
-            }
-            select['_id'] = 1
-            */
+            
             let ret = await Model.findById(req.params._id, select) //, {lean: true}
             const populate = req.restify.populate            
             if(populate){
@@ -177,32 +135,17 @@ function createApi({router, auth, path, injection, permission, permissionPerFiel
 
     router.post(path, injectionMiddleware('post', injection), auth(permission + ':post'), async function(req, res, next){
         try{
-            /*if(Array.isArray(req.body)){
-                for(let v of req.body){
-                    if(preWrite){
-                        await preWrite(req, v)
-                    }
-                    v.createdBy = req.restify._id
-                    v.createdAt = new Date()        
-                }
-                const ret = await Model.insertMany(req.body)
-                if(postWrite){
-                    await postWrite('post', req)
-                }
-                res.json(ret.map(x => x._id))
-            }else{*/
-                if(preWrite){
-                    await preWrite(req, req.body)
-                }
-                req.body.createdBy = req.restify._id
-                req.body.createdAt = new Date()
-                const m = new Model(req.body)
-                await m.save()
-                if(postWrite){
-                    await postWrite('post', req, m._id)
-                }
-                res.json({_id: m._id})
-            //}
+            if(preWrite){
+                await preWrite(req, req.body)
+            }
+            req.body.createdBy = req.restify._id
+            req.body.createdAt = new Date()
+            const m = new Model(req.body)
+            await m.save()
+            if(postWrite){
+                await postWrite('post', req, m._id)
+            }
+            res.json({_id: m._id})
         }catch(err){
             next(err)
         }

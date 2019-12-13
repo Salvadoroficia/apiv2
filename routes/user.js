@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs')
 const { createApi } = require('../restify')
 const { User } = require('../models/user')
 const { auth } = require('../auth2.js')
+const { removeAccess } = require('../user')
 
 const router = express.Router()
 
@@ -18,13 +19,13 @@ createApi({
         password: 'user:patch:password'
     },
     async preWrite(req, doc){
-        let {password} = req.body
-        if(password){
-            let password = req.body.password
+        if(doc.password){
             const salt = await bcrypt.genSalt(10)
-            password = await bcrypt.hash(password, salt)
-            req.body.password = password
-        }        
+            doc.password = await bcrypt.hash(doc.password, salt)
+        }
+    },
+    async postWrite(method, req){
+        removeAccess(req.token.email)
     }
 })
 

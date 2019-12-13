@@ -20,7 +20,7 @@ const Therapist = Staff.discriminator('Therapist', new mongoose.Schema({
 }))
 
 const EmployeeSchema = new mongoose.Schema({
-    email: {type: String, required: true},
+    email: {type: String, required: true, unique: true},
     name: String,
     role: String,
     phone: String,
