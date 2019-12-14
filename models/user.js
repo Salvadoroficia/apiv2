@@ -1,6 +1,5 @@
 const mongoose = require('mongoose')
-//const { Therapist } = require('./staff')
-
+const bcrypt = require('bcryptjs')
 
 const UserSchema = new mongoose.Schema({
     status: String, //active, inactive, pendingVerification
@@ -20,4 +19,14 @@ const UserSchema = new mongoose.Schema({
 
 const User = mongoose.model('User', UserSchema)
 
-module.exports = { User }
+async function createAdminIfNotExists(){
+    let admin = await User.findOne({email: 'admin'})
+    if(!admin){
+        const salt = await bcrypt.genSalt(10)
+        const password = await bcrypt.hash(process.env.ADMINPASSWORD, salt)
+        admin = new User({email: 'admin', role: 'admin', status: 'active', password})
+        await admin.save()
+    }
+}
+
+module.exports = { User, createAdminIfNotExists }

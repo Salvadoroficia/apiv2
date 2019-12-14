@@ -14,6 +14,7 @@ const userRoute = require('./routes/user')
 const { getUserAccess } = require('./user')
 const { errorHandler } = require('querymen')
 const { log } = require('./models/log')
+const { createAdminIfNotExists } = require('./models/user')
 
 const uri = process.env.DB_URI || 'mongodb://localhost:27017/test'
 
@@ -108,7 +109,7 @@ const db = mongoose.connection
 db.on('error', console.error.bind(console, 'connection error:'))
 db.once('open', function() {
   console.log('we are connected!')
-
+  createAdminIfNotExists()
   const port = process.env.PORT || 3000
 
   app.listen(port, function() {

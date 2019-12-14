@@ -101,7 +101,7 @@ function createApi({router, auth, path, injection, permission, permissionPerFiel
             filterPrivate(req.restify.role, private, select)
             
             const ret = await Model.find(query, select, cursor).lean()
-            res.json(ret)
+            res.json({data: ret, version: process.env.CLIENTVERSION})
         }catch(err){
             next(err)
         }
@@ -127,7 +127,8 @@ function createApi({router, auth, path, injection, permission, permissionPerFiel
             if(populate){
                 await ret.populate(populate).execPopulate()
             }
-            res.json(ret)
+            res.json({data: ret, version: process.env.CLIENTVERSION})
+            //res.json(ret)
         }catch(err){
             next(err)
         }
@@ -145,7 +146,7 @@ function createApi({router, auth, path, injection, permission, permissionPerFiel
             if(postWrite){
                 await postWrite('post', req, m._id)
             }
-            res.json({_id: m._id})
+            res.json({data: {_id: m._id}, version: process.env.CLIENTVERSION})
         }catch(err){
             next(err)
         }
@@ -166,7 +167,8 @@ function createApi({router, auth, path, injection, permission, permissionPerFiel
             if(postWrite){
                 await postWrite('patch', req)
             }
-            res.end()            
+            res.json({version: process.env.CLIENTVERSION})
+            //res.end()            
         }catch(err){
             next(err)
         }
@@ -186,7 +188,8 @@ function createApi({router, auth, path, injection, permission, permissionPerFiel
             if(postWrite){
                 await postWrite('patch', req)
             }
-            res.end()            
+            res.json({version: process.env.CLIENTVERSION})
+            //res.end()            
         }catch(err){
             next(err)
         }
