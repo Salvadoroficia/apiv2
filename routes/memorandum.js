@@ -1,7 +1,7 @@
 const express = require('express')
 const { createApi, createAggregate } = require('../restify')
 const { Memorandum } = require('../models/memorandum')
-const { auth } = require('../auth')
+const { auth } = require('../auth2')
 
 const router = express.Router()
 
@@ -70,7 +70,12 @@ createAggregate({
             { $match: { ...query, absent: true } },
             { $sort: { date: -1}}, 
             { $group: { _id: "$author",
-                        absents: { $push:  { tea: "$tea", date: '$date', reason: "$absentReason" } }
+                        absents: { $push:  { tea: "$tea", 
+                                             date: '$date', 
+                                             reason: "$absentReason",
+                                             type: "$absentType"
+                                            }
+                                        }
                       }
             }
         ]

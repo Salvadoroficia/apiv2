@@ -21,6 +21,9 @@ module.exports = {
         }
         return false
     },
+    'tea:memorandum:get:byThereapist': async function(req){
+        return {therapistId: req.token.therapistId}
+    },
     'tea:memorandum:post:ifTherapist': async function(req){
         if(await isTeaTherapist(req.body.tea._id, req)){
             return true
