@@ -1,4 +1,4 @@
-const { assert } = require('chai')
+/*const { assert } = require('chai')
 const { Memorandum } = require('../models/memorandum')
 const { TEA } = require('../models/tea')
 const { authTable } = require('../auth')
@@ -10,16 +10,18 @@ let mem = null
 let tea = null
 
 before(async ()=>{
-    //await mongoose.connect(uri, {useNewUrlParser: true})
-    //await mongoose.connection.db.dropDatabase('test')
 
     tea = new TEA({name: 'miguel', sede: 'murcia', therapists: ['th@k.es']})
     await tea.save()
     mem = new Memorandum({tea_id: tea._id,
+                          userId: 'th@k.es',
                           author: 'th@k.es', 
                           text: 'texto1'
                         })
     await mem.save()
+
+    tea = new TEA({name: 'diego', sede: 'murcia', therapists: ['th@k.es']})
+    await tea.save()
 })
 
 after(async ()=>{
@@ -29,7 +31,7 @@ after(async ()=>{
 describe('suite path user:memorandum, coordinadora murcia', ()=>{
     it('test simple pass patch', async ()=>{
         
-        const f = authTable['coordinadora']['user:memorandum:patch']
+        const f = authTable['coordinadora']['tea:memorandum:patch']
         const req = {
             params: {
                 _id: mem._id
@@ -45,7 +47,7 @@ describe('suite path user:memorandum, coordinadora murcia', ()=>{
 
     it('test simple not pass patch', async ()=>{
         
-        const f = authTable['coordinadora']['user:memorandum:patch']
+        const f = authTable['coordinadora']['tea:memorandum:patch']
         const req = {
             params: {
                 _id: mem._id
@@ -61,7 +63,7 @@ describe('suite path user:memorandum, coordinadora murcia', ()=>{
 
     it('test simple pass post', async ()=>{
         
-        const f = authTable['coordinadora']['user:memorandum:post']
+        const f = authTable['coordinadora']['tea:memorandum:post']
         const req = {
             body: {
                 tea_id: tea._id
@@ -75,29 +77,11 @@ describe('suite path user:memorandum, coordinadora murcia', ()=>{
 
         assert.isTrue(ret)
     })
-
-    it('test simple not pass post', async ()=>{
-        
-        const f = authTable['coordinadora']['user:memorandum:post']
-        const req = {
-            body: {
-                tea_id: tea._id
-            },
-            token: {
-                userId: 'th@k.es',
-                sede: 'cartagena'
-            }
-        }
-        const ret = await f(req)
-
-        assert.isFalse(ret)
-    })
-
 })
 
 describe('suite path user:memorandum, terapeuta', ()=>{
     it('test simple pass get', async ()=>{
-        const f = authTable['terapeuta']['user:memorandum:get']
+        const f = authTable['terapeuta']['tea:memorandum:get']
         const req = {
             query: {
                 tea_id: tea._id
@@ -112,7 +96,7 @@ describe('suite path user:memorandum, terapeuta', ()=>{
     })
 
     it('test simple not pass get', async ()=>{
-        const f = authTable['terapeuta']['user:memorandum:get']
+        const f = authTable['terapeuta']['tea:memorandum:get']
         const req = {
             query: {
                 tea_id: tea._id
@@ -128,7 +112,7 @@ describe('suite path user:memorandum, terapeuta', ()=>{
 
     it('test simple pass patch', async ()=>{
         
-        const f = authTable['terapeuta']['user:memorandum:patch']
+        const f = authTable['terapeuta']['tea:memorandum:patch']
         const req = {
             params: {
                 _id: mem._id
@@ -144,7 +128,7 @@ describe('suite path user:memorandum, terapeuta', ()=>{
 
     it('test simple not pass patch', async ()=>{
         
-        const f = authTable['terapeuta']['user:memorandum:patch']
+        const f = authTable['terapeuta']['tea:memorandum:patch']
         const req = {
             params: {
                 _id: mem._id
@@ -160,7 +144,7 @@ describe('suite path user:memorandum, terapeuta', ()=>{
 
     it('test simple pass post', async ()=>{
         
-        const f = authTable['terapeuta']['user:memorandum:post']
+        const f = authTable['terapeuta']['tea:memorandum:post']
         const req = {
             body: {
                 tea_id: tea._id
@@ -176,7 +160,7 @@ describe('suite path user:memorandum, terapeuta', ()=>{
 
     it('test simple not pass post', async ()=>{
         
-        const f = authTable['terapeuta']['user:memorandum:post']
+        const f = authTable['terapeuta']['tea:memorandum:post']
         const req = {
             body: {
                 tea_id: tea._id
@@ -190,3 +174,4 @@ describe('suite path user:memorandum, terapeuta', ()=>{
         assert.isFalse(ret)
     })
 })
+*/

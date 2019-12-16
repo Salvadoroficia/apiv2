@@ -4,7 +4,6 @@ const StaffSchema = new mongoose.Schema({
     email: {type: String, required: true},
     name: String,
     role: String,
-    isUserCreated: Boolean,
     createdBy: String,
     createdAt: Date,
     updatedBy: String,
@@ -20,4 +19,24 @@ const Therapist = Staff.discriminator('Therapist', new mongoose.Schema({
     isCoordinator: Boolean    
 }))
 
-module.exports = { Therapist }
+const EmployeeSchema = new mongoose.Schema({
+    email: {type: String, required: true, unique: true},
+    emailRepeat: String,
+    name: String,
+    surname: String,
+    nameSearch: String,
+    role: String,
+    phone: String,
+    car: String,
+    sede: String,
+    isTherapist: Boolean,
+    //isCoordinator: Boolean,
+    createdBy: String,
+    createdAt: Date,
+    updatedBy: String,
+    updatedAt: Date
+})
+
+const Employee = mongoose.model('Employee', EmployeeSchema)
+
+module.exports = { Staff, Therapist, Employee }
