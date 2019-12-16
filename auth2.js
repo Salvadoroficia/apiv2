@@ -1,5 +1,6 @@
 const roles = require('./auth2/index.js')
 const permissions = require('./auth2/permissions')
+const { log } = require('./models/log')
 
 const isObject = function(a) {
     return (!!a) && (a.constructor === Object);
@@ -36,6 +37,11 @@ function auth(permission){
             req.restify.authResult = {...result}
             
             if(result === false){
+                const email = req.token.email
+                log({
+                    email,
+                    msg: 'not allowed! ' + req.token.role + ' ' + permission 
+                })
                 return res.status(401).json({error: 'not allowed!' + req.token.role + ' ' + permission})
                 //return next(new Error('not allowed!' + req.token.role + ' ' + permission))
             }
