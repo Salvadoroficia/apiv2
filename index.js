@@ -25,8 +25,8 @@ app.use(bodyParser.urlencoded({ extended: true }))
 app.use('/api/protected', jwt({secret: process.env.SECRET, requestProperty: 'token'}))
 
 app.use('/api/protected', async function(req, res, next){
+    const email = req.token.email
     try{
-        const email = req.token.email
         const {timestamp, status} = await getUserAccess(email)
 
         if(status === 'active' && timestamp === req.token.timestamp){
@@ -39,6 +39,7 @@ app.use('/api/protected', async function(req, res, next){
             res.status(400).json({error: 'token invalid or inactive user'})
         }
     }catch(err){
+        console.log(err)
         log({
             email,
             error: err,
