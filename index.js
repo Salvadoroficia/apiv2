@@ -39,7 +39,6 @@ app.use('/api/protected', async function(req, res, next){
             res.status(400).json({error: 'token invalid or inactive user'})
         }
     }catch(err){
-        console.log(err)
         log({
             email,
             error: err,
