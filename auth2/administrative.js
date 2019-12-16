@@ -5,6 +5,7 @@ module.exports = {
         'tea:post': true,
         'tea:patch' : true,
         'employee:get': true,
+        'employee:getOne': true,
         'employee:post': true,
         'employee:patch': true,
         'user:get': true,

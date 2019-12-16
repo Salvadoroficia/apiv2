@@ -92,6 +92,9 @@ app.use(function (err, req, res, next) {
 })
 
 app.use(function(err, req, res, next){
+    if(err.code === 'EmailAlreadyInUse'){
+        return res.status(400).json({error: 'Email ya en uso'})    
+    }
     console.log('error cazado', err)
     log({
         error: err,

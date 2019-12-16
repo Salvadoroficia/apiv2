@@ -21,11 +21,15 @@ const Therapist = Staff.discriminator('Therapist', new mongoose.Schema({
 
 const EmployeeSchema = new mongoose.Schema({
     email: {type: String, required: true, unique: true},
+    emailRepeat: String,
     name: String,
+    surname: String,
+    nameSearch: String,
     role: String,
     phone: String,
     car: String,
     sede: String,
+    isTherapist: Boolean,
     //isCoordinator: Boolean,
     createdBy: String,
     createdAt: Date,
