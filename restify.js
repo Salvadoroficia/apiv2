@@ -1,3 +1,4 @@
+const mongoose = require('mongoose')
 const { middleware: query } = require('querymen')
 
 function securize(required){
@@ -72,7 +73,7 @@ function filterPrivate(role, private, select){
     delete select['password']
 }
 
-function createAggregate({router, Model, auth, path, injection, permission, querySchema, name, pipeline}){
+function createAggregate({router, ids, Model, auth, path, injection, permission, querySchema, name, pipeline}){
     router.get(path + '/aggregate/' + name, 
                injectionMiddleware('aggregate', injection),
                auth(permission),
@@ -80,6 +81,10 @@ function createAggregate({router, Model, auth, path, injection, permission, quer
                async function(req, res, next){
                     try{
                         const {query} = req.querymen
+                        for(let id of ids){
+                            if(query[id])
+                                query[id] = mongoose.Types.ObjectId(query[id])
+                        }
                         const pip = pipeline(query)
                         const ret = await Model.aggregate(pip)
                         res.json(ret)

@@ -37,14 +37,15 @@ createApi({
         }
     },
     async postWrite(method, req, _id){
-        let {sede, role, email} = req.body        
+        let {sede, role, email, name, surname} = req.body        
         if(role === 'terapeuta-coordinadora'){ //pensar esto
             role = role + '/' + sede
         }
         if(method === 'post'){
             const u = new User({
                 email,
-                employeeId: _id,
+                therapistId: _id,
+                name: name + ' ' + surname,
                 sede,
                 role,
                 status: 'inactive',

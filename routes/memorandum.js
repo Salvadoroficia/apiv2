@@ -32,7 +32,7 @@ createApi({
     path: '/api/protected/memorandum',
     Model: Memorandum,
     required: [], //['tea_id'],
-    readOnly: ['tea_id'],
+    //readOnly: ['tea_id'],
     preWrite: (req, doc) => {
         doc.author = req.restify.name
         //doc.tea = doc.tea_id.name + ' ' + doc.tea_id.surname
@@ -45,6 +45,10 @@ createApi({
 })
 
 const queryAbsent = {
+    tea_id: {
+        type: String,
+        paths: ['tea._id']
+    },
     dateInit: {
         type: Date,
         paths: ['date'],
@@ -59,6 +63,7 @@ const queryAbsent = {
 
 createAggregate({
     router,
+    ids: ['tea._id'],
     Model: Memorandum,
     auth,
     path: '/api/protected/memorandum',
@@ -69,7 +74,7 @@ createAggregate({
         return [
             { $match: { ...query, absent: true } },
             { $sort: { date: -1}}, 
-            { $group: { _id: "$author",
+            { $group: { _id: "$author", count: { $sum: 1 },
                         absents: { $push:  { tea: "$tea", 
                                              date: '$date', 
                                              reason: "$absentReason",

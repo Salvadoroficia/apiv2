@@ -10,7 +10,7 @@ const TEASubSchema = new mongoose.Schema({
 
 const MemorandumSchema = new mongoose.Schema({
     text: String,
-    tea_id: { type: mongoose.ObjectId, ref: TEA },
+    //tea_id: { type: mongoose.ObjectId, ref: TEA },
     therapistId: {type: mongoose.ObjectId, ref: Employee, index: true },
     date: {type: Date, index: true},
     sede: String,
@@ -24,6 +24,9 @@ const MemorandumSchema = new mongoose.Schema({
     updatedBy: String,
     updatedAt: Date
 })
+
+MemorandumSchema.index({ 'tea._id': 1 })
+
 const Memorandum = mongoose.model('Memorandum', MemorandumSchema)
 
 module.exports = { Memorandum }
