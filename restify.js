@@ -181,6 +181,8 @@ function createApi({router, auth, path, injection, permission, permissionPerFiel
 
     router.patch(path + '/:_id', injectionMiddleware('patch', injection), auth(permission + ':patch'), async function(req, res, next){
         try{
+            const oldDoc = await Model.findById(req.params._id)
+            req.restify.oldDoc = oldDoc
             if(preWrite){
                 await preWrite(req, req.body)
             }
@@ -189,7 +191,9 @@ function createApi({router, auth, path, injection, permission, permissionPerFiel
             for(let key of readOnly || []){
                 delete req.body[key]
             }
-            await Model.updateOne({_id: req.params._id}, req.body)
+            oldDoc.set(req.body)
+            await oldDoc.save()
+            //await Model.updateOne({_id: req.params._id}, req.body)
             if(postWrite){
                 await postWrite('patch', req)
             }

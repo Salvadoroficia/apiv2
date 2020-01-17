@@ -1,9 +1,12 @@
 const { Memorandum } = require('../models/memorandum')
-const { TEA } = require('../models/tea')
+//const { TEA } = require('../models/tea')
+const { getUserAccess } = require('../user')
 
 async function isTeaTherapist(_id, req){
-    const t = await TEA.findById(_id, {therapists: 1}, {lean: true})
-    return t && t.therapists.map(x=>x+'').includes(req.token.therapistId)
+    const {teas} = await getUserAccess(req.restify.email)
+    return teas && teas.map(x=>x+'').includes(req.params._id)
+    //const t = await TEA.findById(_id, {therapists: 1}, {lean: true})
+    //return t && t.therapists.map(x=>x+'').includes(req.token.therapistId)
 }
 
 async function isMemorandumOwner(_id, req){
@@ -14,7 +17,11 @@ async function isMemorandumOwner(_id, req){
 module.exports = {
     'tea:get': {},
     'tea:get:bySede':(req, params)=>({sede: params.sede}),
-    'tea:get:byTherapist': (req) => ({therapists: req.token.therapistId}),
+    //'tea:get:byTherapist': (req) => ({therapists: req.token.therapistId}),
+    'tea:get:byTherapist': async function(req){
+        const {teas} = await getUserAccess(req.restify.email)
+        return {_id: {$in: teas}}
+    },
     'tea:getOne:byTherapist': async function(req){        
         if(await isTeaTherapist(req.params._id, req)){
             return true

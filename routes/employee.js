@@ -19,7 +19,7 @@ createApi({
         isTherapist: Boolean
     },
     permission: 'employee',
-    async preWrite(req, doc){
+    /*async preWrite(req, doc){
         doc.nameSearch = latinize(doc.name + ' ' + doc.surname)
         if(['terapeuta', 'terapeuta-coordinadora', 'terapeuta-jefa'].includes(doc.role)){
             doc.isTherapist = true
@@ -55,7 +55,7 @@ createApi({
         }else{
             await User.updateOne({email}, {role, sede})
         }
-    }
+    }*/
 })
 
 module.exports = router

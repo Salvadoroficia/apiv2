@@ -10,6 +10,7 @@ const UserSchema = new mongoose.Schema({
     name: String,
     sede: String,
     therapistId: {type: mongoose.ObjectId}, //, ref: Therapist },
+    teas: [{type: mongoose.ObjectId, ref: 'TEA' }],
     discriminator: String,
     createdBy: String,
     createdAt: Date,

@@ -23,6 +23,9 @@ createApi({
             const salt = await bcrypt.genSalt(10)
             doc.password = await bcrypt.hash(doc.password, salt)
         }
+        if(doc.timestamp !== undefined){
+            doc.timestamp = +new Date()
+        }
     },
     async postWrite(method, req){
         removeAccess(req.token.email)
